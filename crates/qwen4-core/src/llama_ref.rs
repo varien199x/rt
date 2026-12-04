@@ -176,6 +176,7 @@ impl InferenceEngine for LlamaRefEngine {
         cancel: &Arc<AtomicBool>,
         on_token: &mut dyn FnMut(u32, &str),
     ) -> Result<GenerateResult> {
+        let t_call0 = Instant::now();
         self.send_cmd(&json!({
             "cmd": "generate",
             "tokens": tokens,
@@ -206,15 +207,22 @@ impl InferenceEngine for LlamaRefEngine {
                     on_token(id, piece);
                 }
                 Some("done") => {
+                    let outer_wall_ms = t_call0.elapsed().as_secs_f64() * 1000.0;
                     let reconcile: ReconcileReport =
                         serde_json::from_value(msg["reconcile"].clone())?;
                     let mut metrics: TurnMetrics =
                         serde_json::from_value(msg["metrics"].clone())?;
                     metrics.backend = BackendKind::LlamaRef.label().to_string();
+                    let pure_compute_ms =
+                        metrics.prefill_ms + metrics.decode_ms + metrics.restore_ms;
+                    metrics.ipc_overhead_ms =
+                        (outer_wall_ms - pure_compute_ms).max(metrics.ipc_overhead_ms);
                     let (_, vram_used, vram_total) = query_gpu_memory();
                     metrics.vram_used_bytes = vram_used;
                     metrics.vram_total_bytes = vram_total;
-                    metrics.ram_rss_bytes = query_process_rss_bytes();
+                    // Preserve worker RSS reported from inside llama-ref-worker and add parent CLI RSS
+                    metrics.ram_rss_bytes =
+                        metrics.ram_rss_bytes.saturating_add(query_process_rss_bytes());
                     let finish_reason = msg
                         .get("finish_reason")
                         .and_then(Value::as_str)
@@ -286,6 +294,9 @@ impl InferenceEngine for LlamaRefEngine {
                 token_len: resp["token_len"].as_u64().unwrap_or(0) as usize,
                 bytes: resp["bytes"].as_u64().unwrap_or(0),
                 label: label.to_string(),
+                save_ms: resp["save_ms"].as_f64().unwrap_or(0.0),
+                evicted_count: resp["evicted_count"].as_u64().unwrap_or(0) as usize,
+                evicted_bytes: resp["evicted_bytes"].as_u64().unwrap_or(0),
             };
             self.checkpoints.push(summary.clone());
             // Keep list synced with worker evictions

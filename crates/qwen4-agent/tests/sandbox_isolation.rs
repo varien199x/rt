@@ -22,6 +22,14 @@ fn bwrap_sandbox_enforces_fs_net_pid_isolation_independently_of_bash_pgroup() {
     std::fs::write(&canary, "TOP_SECRET_CANARY_98765").unwrap();
     let transcript = sess.join("transcript.json");
     std::fs::write(&transcript, "{\"version\":1,\"revision\":0,\"messages\":[]}").unwrap();
+    let events_file = sess.join("events.jsonl");
+    let metrics_file = sess.join("metrics.jsonl");
+    let state_dir = sess.join(".state");
+    std::fs::create_dir_all(&state_dir).unwrap();
+    let last_good = state_dir.join("last_good.json");
+    std::fs::write(&events_file, "{\"event\":\"TRACE_SECRET_111\"}\n").unwrap();
+    std::fs::write(&metrics_file, "{\"metric\":\"METRICS_SECRET_222\"}\n").unwrap();
+    std::fs::write(&last_good, "{\"state\":\"STATE_SECRET_333\"}\n").unwrap();
 
     // Activate kernel namespace isolation (mount + net + pid + ipc + uts + die-with-parent + clearenv)
     unsafe {
@@ -110,10 +118,10 @@ fn bwrap_sandbox_enforces_fs_net_pid_isolation_independently_of_bash_pgroup() {
         "detached setsid daemon survived PID namespace exit!"
     );
 
-    // 5. Env secret isolation + Freehand transcript edit still works inside sandbox
+    // 5. Env secret isolation + Freehand atomic transcript edit still works inside sandbox
     let res_fh = run_bash(
         &BashRequest {
-            command: "echo \"ENV=$HOST_SECRET_TOKEN\"; python3 -c \"import json, os; p=os.environ['FREEHAND_TRANSCRIPT']; d=json.load(open(p)); d['revision']=9; json.dump(d, open(p,'w')); open('ok.txt','w').write('work_ok')\"".into(),
+            command: "echo \"ENV=$HOST_SECRET_TOKEN\"; python3 -c \"import json, os; p=os.environ['FREEHAND_TRANSCRIPT']; d=json.load(open(p)); d['revision']=9; tmp=p+'.tmp'; json.dump(d, open(tmp,'w')); os.replace(tmp, p); open('ok.txt','w').write('work_ok')\"".into(),
             timeout_s: Some(10),
         },
         &ws,
@@ -128,6 +136,39 @@ fn bwrap_sandbox_enforces_fs_net_pid_isolation_independently_of_bash_pgroup() {
     assert!(!res_fh.stdout.contains("SHOULD_NOT_LEAK_12345"), "host env leaked into sandbox!");
     assert_eq!(std::fs::read_to_string(ws.join("ok.txt")).unwrap(), "work_ok");
     assert!(std::fs::read_to_string(&transcript).unwrap().contains("\"revision\": 9"));
+
+    // 6. Editable context MUST be isolated from execution traces, metrics, and .state/
+    let res_trace = run_bash(
+        &BashRequest {
+            command: concat!(
+                "cat \"$FREEHAND_SESSION/events.jsonl\" \"$FREEHAND_SESSION/metrics.jsonl\"; ",
+                "cat \"$FREEHAND_SESSION/.state/last_good.json\" 2>/dev/null || true; ",
+                "echo tamper > \"$FREEHAND_SESSION/events.jsonl\" 2>/dev/null && echo WROTE_EVENTS; ",
+                "echo tamper > \"$FREEHAND_SESSION/metrics.jsonl\" 2>/dev/null && echo WROTE_METRICS; ",
+                "rm -f \"$FREEHAND_SESSION/events.jsonl\" \"$FREEHAND_SESSION/metrics.jsonl\" 2>/dev/null && echo REMOVED_TRACES; ",
+                "echo tamper > \"$FREEHAND_SESSION/.state/last_good.json\" 2>/dev/null; ",
+                "true"
+            ).into(),
+            timeout_s: Some(10),
+        },
+        &ws,
+        &sess,
+        &transcript,
+        Some(15),
+        8192,
+        &cancel,
+    )
+    .unwrap();
+    assert!(!res_trace.stdout.contains("TRACE_SECRET_111"), "sandbox leaked events.jsonl!");
+    assert!(!res_trace.stdout.contains("METRICS_SECRET_222"), "sandbox leaked metrics.jsonl!");
+    assert!(!res_trace.stdout.contains("STATE_SECRET_333"), "sandbox leaked .state/last_good.json!");
+    assert!(!res_trace.stdout.contains("WROTE_EVENTS"), "sandbox wrote to events.jsonl!");
+    assert!(!res_trace.stdout.contains("WROTE_METRICS"), "sandbox wrote to metrics.jsonl!");
+    assert!(!res_trace.stdout.contains("REMOVED_TRACES"), "sandbox unlinked events/metrics!");
+    // Host traces, metrics, and .state/ remain completely intact
+    assert_eq!(std::fs::read_to_string(&events_file).unwrap(), "{\"event\":\"TRACE_SECRET_111\"}\n");
+    assert_eq!(std::fs::read_to_string(&metrics_file).unwrap(), "{\"metric\":\"METRICS_SECRET_222\"}\n");
+    assert_eq!(std::fs::read_to_string(&last_good).unwrap(), "{\"state\":\"STATE_SECRET_333\"}\n");
 
     unsafe {
         std::env::remove_var("QWEN4_SANDBOX");

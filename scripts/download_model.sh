@@ -21,9 +21,40 @@ echo "[download] fetching pinned tokenizer artifacts (Qwen/Qwen4-35B-A3B @ 84937
   --local-dir "$TOK_DIR"
 
 echo "[download] fetching Qwen4-35B-A3B Q4_K_M GGUF shards (32.9 GB total)..."
-"$VENV_DIR/bin/hf" download ggml-org/Qwen4-35B-A3B-GGUF \
-  --include "Qwen4-35B-A3B-Q4_K_M-*.gguf" \
-  --local-dir "$MODEL_DIR"
+HF_BASE="https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/main"
+TOK_FILE="$HOME/.cache/huggingface/token"
+AUTH_ARGS=()
+if [ -r "$TOK_FILE" ]; then
+  HF_TOK="$(tr -d '\r\n' < "$TOK_FILE")"
+  if [ -n "$HF_TOK" ]; then
+    AUTH_ARGS+=(--header="Authorization: Bearer $HF_TOK")
+  fi
+fi
+
+download_shard() {
+  local name="$1" expected_size="$2"
+  local dest="$MODEL_DIR/$name"
+  if [ -f "$dest" ] && [ "$(stat -c%s "$dest")" = "$expected_size" ] && [ ! -f "$dest.aria2" ]; then
+    echo "[download] $name already present ($expected_size B), skipping download."
+    return 0
+  fi
+  if command -v aria2c >/dev/null 2>&1; then
+    echo "[download] fetching $name via aria2c (8 resumable HTTPS streams)..."
+    aria2c -c -x 8 -s 8 -k 16M --file-allocation=none \
+      --max-tries=20 --retry-wait=5 --timeout=60 --connect-timeout=30 \
+      --summary-interval=15 --console-log-level=notice \
+      "${AUTH_ARGS[@]}" \
+      -d "$MODEL_DIR" -o "$name" \
+      "$HF_BASE/$name"
+  else
+    "$VENV_DIR/bin/hf" download ggml-org/Qwen4-35B-A3B-GGUF \
+      --include "$name" --local-dir "$MODEL_DIR"
+  fi
+}
+
+download_shard "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf" 10948032
+download_shard "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf" 4897230240
+download_shard "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf" 27989660224
 
 verify_shard() {
   local name="$1"

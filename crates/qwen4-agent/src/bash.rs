@@ -84,6 +84,16 @@ pub fn run_bash(
                 .file_name()
                 .unwrap_or_else(|| std::ffi::OsStr::new("transcript.json")),
         );
+        // Isolate editable model context (`transcript.json`) from execution traces, metrics, and
+        // internal `.state/` snapshots: ensure targets exist on host without truncating, then
+        // mask them inside the bwrap mount namespace with `/dev/null` (read-only) and empty tmpfs.
+        let events_host = sess_canon.join("events.jsonl");
+        let metrics_host = sess_canon.join("metrics.jsonl");
+        let state_host = sess_canon.join(".state");
+        let _ = std::fs::OpenOptions::new().create(true).append(true).open(&events_host);
+        let _ = std::fs::OpenOptions::new().create(true).append(true).open(&metrics_host);
+        let _ = std::fs::create_dir_all(&state_host);
+
         let mut c = Command::new("bwrap");
         c.args([
             "--unshare-all",
@@ -107,6 +117,14 @@ pub fn run_bash(
         .arg("--bind")
         .arg(&sess_canon)
         .arg(&sess_canon)
+        .arg("--ro-bind")
+        .arg("/dev/null")
+        .arg(&events_host)
+        .arg("--ro-bind")
+        .arg("/dev/null")
+        .arg(&metrics_host)
+        .arg("--tmpfs")
+        .arg(&state_host)
         .arg("--chdir")
         .arg(&ws_canon)
         .arg("--clearenv")

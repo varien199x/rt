@@ -64,27 +64,29 @@ echo "=== [2/5] Full 40-layer GPU-synced performance & memory benchmarks (TTFT, 
   --prompt-lens 128,512,2048,8192,32768 --gen-tokens 64 > "$OUT_DIR/03_bench_llamaref_35b.json"
 
 echo "=== [3/5] Full 40-layer context reconstruction invariance (Fresh vs OrdinaryPrefix vs CheckpointAware) ==="
-"$BIN" -m "$SHARD1" --backend native-cuda --ctx 32768 eval --suite context --out "$OUT_DIR/04_context_native_35b.json"
-"$BIN" -m "$SHARD1" --backend llama-ref --ctx 32768 eval --suite context --out "$OUT_DIR/04_context_llamaref_35b.json"
+"$BIN" -m "$SHARD1" --backend native-cuda --ctx 32768 --ckpt-budget-mb 2048 eval --suite context --out "$OUT_DIR/04_context_native_35b.json"
+"$BIN" -m "$SHARD1" --backend llama-ref --ctx 32768 --ckpt-budget-mb 2048 eval --suite context --out "$OUT_DIR/04_context_llamaref_35b.json"
 
-echo "=== [4/5] Controlled Freehand & compute-aware meter ablations (bwrap isolated, trials=$TRIALS) ==="
+echo "=== [4/5] Controlled Freehand & compute-aware meter ablations (bwrap isolated, ckpt_budget=2048 MiB, trials=$TRIALS) ==="
 for COND in A B B_noedit C D E F; do
   echo "--- Running condition $COND ---"
   python3 "$REPO/evals/agent_suite.py" \
     --binary "$BIN" \
     --model "$SHARD1" \
     --condition "$COND" \
+    --ctx 32768 \
+    --ckpt-budget-mb 2048 \
     --trials "$TRIALS" \
     --out "$OUT_DIR/05_agent_${COND}.json"
 done
 
-echo "=== [5/5] Summary of Primary Metric (total inference compute time / solved tasks) ==="
+echo "=== [5/5] Summary of Primary Metric (total inference compute time incl. saves & failed attempts / solved tasks) ==="
 python3 - "$OUT_DIR" <<'PY'
 import json, sys
 from pathlib import Path
 out = Path(sys.argv[1])
-print(f"{'Cond':10s} | {'Backend':16s} | {'Harness':15s} | {'Policy':16s} | {'Meter':13s} | {'Solved':7s} | {'Infer(s)':9s} | {'Infer/Sol':9s}")
-print("-" * 112)
+print(f"{'Cond':9s} | {'Backend':16s} | {'Harness':15s} | {'Policy':16s} | {'Meter':13s} | {'Solved':7s} | {'TO':2s} | {'Infer(s)':8s} | {'Save(s)':7s} | {'IPC(s)':6s} | {'Infer/Sol':9s}")
+print("-" * 135)
 for cond in ["A", "B", "B_noedit", "C", "D", "E", "F"]:
     p = out / f"05_agent_{cond}.json"
     if not p.is_file():
@@ -92,6 +94,6 @@ for cond in ["A", "B", "B_noedit", "C", "D", "E", "F"]:
     d = json.loads(p.read_text())
     cfg = d["condition_cfg"]
     ips = f"{d['infer_s_per_success']:.2f}s" if d["infer_s_per_success"] is not None else "N/A"
-    print(f"{cond:10s} | {cfg['backend']:16s} | {cfg['harness']:15s} | {cfg['cache_policy']:16s} | {cfg['meter']:13s} | {d['successes']:2d}/{d['attempts']:<4d} | {d['total_infer_s']:9.2f} | {ips:>9s}")
+    print(f"{cond:9s} | {cfg['backend']:16s} | {cfg['harness']:15s} | {cfg['cache_policy']:16s} | {cfg['meter']:13s} | {d['successes']:2d}/{d['attempts']:<4d} | {d.get('timed_out_attempts',0):2d} | {d['total_infer_s']:8.2f} | {d.get('total_ckpt_save_s',0.0):7.2f} | {d.get('total_ipc_overhead_s',0.0):6.2f} | {ips:>9s}")
 PY
 echo "All full-35B validation artifacts written to: $OUT_DIR"

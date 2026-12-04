@@ -310,6 +310,37 @@ CONDITIONS = {
 }
 
 
+def recover_meter_from_session(sess: Path) -> Tuple[dict, float]:
+    """Recover the latest persisted CumulativeMeter and load_time_ms from session logs
+    when an agent attempt times out or exits non-zero so failed-attempt compute is never dropped."""
+    meter: dict = {}
+    load_time_ms = 0.0
+    events_path = sess / "events.jsonl"
+    if events_path.is_file():
+        try:
+            for line in events_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not line.strip():
+                    continue
+                ev = json.loads(line)
+                if ev.get("event") == "task_start":
+                    load_time_ms = float(ev.get("load_time_ms", 0.0))
+                    break
+        except Exception:
+            pass
+    metrics_path = sess / "metrics.jsonl"
+    if metrics_path.is_file():
+        try:
+            for line in metrics_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                if isinstance(rec.get("meter"), dict):
+                    meter = rec["meter"]
+        except Exception:
+            pass
+    return meter, load_time_ms
+
+
 def run_suite(args: argparse.Namespace) -> int:
     tasks = build_tasks()
     if args.tasks:
@@ -325,9 +356,14 @@ def run_suite(args: argparse.Namespace) -> int:
 
     records = []
     total_infer_ms = 0.0
+    total_ckpt_save_ms = 0.0
+    total_ckpt_restore_ms = 0.0
+    total_ipc_overhead_ms = 0.0
     total_wall_ms = 0.0
+    failed_infer_ms = 0.0
     successes = 0
     attempts = 0
+    timed_out_attempts = 0
 
     if not args.unsafe_no_sandbox:
         if not shutil.which("bwrap"):
@@ -348,6 +384,8 @@ def run_suite(args: argparse.Namespace) -> int:
                     args.binary,
                     "-m", args.model,
                     "--backend", cond["backend"],
+                    "--ctx", str(args.ctx),
+                    "--ckpt-budget-mb", str(args.ckpt_budget_mb),
                     "--cache-policy", cond["cache_policy"],
                     "--effort", args.effort,
                     "agent",
@@ -365,7 +403,27 @@ def run_suite(args: argparse.Namespace) -> int:
                 env = os.environ.copy()
                 env["QWEN4_SANDBOX"] = sandbox_mode
                 t0 = time.monotonic()
-                proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=int(args.budget_s) + 60)
+                timed_out = False
+                exit_code = 0
+                stdout_txt = ""
+                stderr_txt = ""
+                try:
+                    proc = subprocess.run(
+                        cmd,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=int(args.budget_s) + 60,
+                    )
+                    exit_code = proc.returncode
+                    stdout_txt = proc.stdout or ""
+                    stderr_txt = proc.stderr or ""
+                except subprocess.TimeoutExpired as exc:
+                    timed_out = True
+                    timed_out_attempts += 1
+                    exit_code = -124
+                    stdout_txt = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+                    stderr_txt = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
                 wall_ms = (time.monotonic() - t0) * 1000.0
                 passed = False
                 try:
@@ -374,22 +432,43 @@ def run_suite(args: argparse.Namespace) -> int:
                     passed = False
 
                 parsed = {}
-                if proc.returncode == 0 and proc.stdout.strip():
+                if not timed_out and exit_code == 0 and stdout_txt.strip():
                     try:
-                        parsed = json.loads(proc.stdout)
+                        parsed = json.loads(stdout_txt)
                     except json.JSONDecodeError:
-                        parsed = {"parse_error": proc.stdout[:500]}
+                        parsed = {"parse_error": stdout_txt[:500]}
 
                 meter = parsed.get("outcome", {}).get("meter", {})
-                infer_ms = float(meter.get("cumulative_infer_ms", 0.0))
+                recovered_from_session = False
+                inflight_timeout_ms = 0.0
+                if not meter:
+                    meter, load_time_ms = recover_meter_from_session(sess)
+                    recovered_from_session = True
+                    if timed_out:
+                        logged_infer = float(meter.get("cumulative_infer_ms", 0.0))
+                        logged_shell = float(meter.get("cumulative_shell_ms", 0.0))
+                        logged_ipc = float(meter.get("cumulative_ipc_overhead_ms", 0.0))
+                        inflight_timeout_ms = max(0.0, wall_ms - load_time_ms - logged_infer - logged_shell - logged_ipc)
+
+                infer_ms = float(meter.get("cumulative_infer_ms", 0.0)) + inflight_timeout_ms
+                ckpt_save_ms = float(meter.get("cumulative_checkpoint_save_ms", 0.0))
+                ckpt_restore_ms = float(meter.get("cumulative_checkpoint_restore_ms", 0.0))
+                ipc_overhead_ms = float(meter.get("cumulative_ipc_overhead_ms", 0.0))
+
                 total_infer_ms += infer_ms
+                total_ckpt_save_ms += ckpt_save_ms
+                total_ckpt_restore_ms += ckpt_restore_ms
+                total_ipc_overhead_ms += ipc_overhead_ms
                 total_wall_ms += wall_ms
                 if passed:
                     successes += 1
+                else:
+                    failed_infer_ms += infer_ms
 
                 rec = {
                     "condition": args.condition,
                     "condition_cfg": cond,
+                    "ckpt_budget_mb": args.ckpt_budget_mb,
                     "sandbox": sandbox_mode,
                     "trial": trial,
                     "seed": seed,
@@ -397,28 +476,42 @@ def run_suite(args: argparse.Namespace) -> int:
                     "category": task["category"],
                     "scale": task["scale"],
                     "passed": passed,
-                    "exit_code": proc.returncode,
+                    "timed_out": timed_out,
+                    "exit_code": exit_code,
+                    "recovered_from_session": recovered_from_session,
+                    "inflight_timeout_ms": round(inflight_timeout_ms, 2),
                     "wall_ms": round(wall_ms, 2),
                     "infer_ms": round(infer_ms, 2),
+                    "ckpt_save_ms": round(ckpt_save_ms, 2),
+                    "ckpt_restore_ms": round(ckpt_restore_ms, 2),
+                    "ipc_overhead_ms": round(ipc_overhead_ms, 2),
                     "meter": meter,
                     "context_edits": parsed.get("outcome", {}).get("context_edits", []),
-                    "stderr_tail": proc.stderr[-400:] if proc.stderr else "",
+                    "stderr_tail": stderr_txt[-400:] if stderr_txt else "",
                 }
                 records.append(rec)
                 with open(raw_jsonl, "a", encoding="utf-8") as f:
                     f.write(json.dumps(rec) + "\n")
                 print(
-                    f"[{args.condition} t{trial}] {task['id']}: pass={passed} infer={infer_ms/1000:.2f}s wall={wall_ms/1000:.2f}s edits={meter.get('context_edit_count',0)}",
+                    f"[{args.condition} t{trial}] {task['id']}: pass={passed} timeout={timed_out} infer={infer_ms/1000:.2f}s (save={ckpt_save_ms:.1f}ms ipc={ipc_overhead_ms:.1f}ms) wall={wall_ms/1000:.2f}s edits={meter.get('context_edit_count',0)}",
                     file=sys.stderr,
                 )
 
     summary = {
         "condition": args.condition,
         "condition_cfg": cond,
+        "ckpt_budget_mb": args.ckpt_budget_mb,
+        "ctx": args.ctx,
         "attempts": attempts,
         "successes": successes,
+        "failed_attempts": attempts - successes,
+        "timed_out_attempts": timed_out_attempts,
         "success_rate": successes / attempts if attempts else 0.0,
         "total_infer_s": round(total_infer_ms / 1000.0, 3),
+        "failed_infer_s": round(failed_infer_ms / 1000.0, 3),
+        "total_ckpt_save_s": round(total_ckpt_save_ms / 1000.0, 3),
+        "total_ckpt_restore_s": round(total_ckpt_restore_ms / 1000.0, 3),
+        "total_ipc_overhead_s": round(total_ipc_overhead_ms / 1000.0, 3),
         "total_wall_s": round(total_wall_ms / 1000.0, 3),
         "infer_s_per_success": round((total_infer_ms / 1000.0) / successes, 3) if successes > 0 else None,
         "wall_s_per_success": round((total_wall_ms / 1000.0) / successes, 3) if successes > 0 else None,
@@ -437,6 +530,8 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--tasks", default="")
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--ctx", type=int, default=32768)
+    ap.add_argument("--ckpt-budget-mb", type=int, default=2048)
     ap.add_argument("--effort", default="low")
     ap.add_argument("--max-turns", type=int, default=16)
     ap.add_argument("--budget-s", type=float, default=180.0)

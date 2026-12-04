@@ -24,7 +24,7 @@ In accordance with PRD Sections 4, 15, and 17, every unsupported capability and 
 ## 3. Unsupported Qwen4 Model Capabilities (Explicitly Deferred)
 - **Multimodal inputs (vision / video / audio):** Text-only inference is implemented. Image/video encoder tensors (`mmproj`), 3D M-RoPE spatial/temporal positions (`y`/`x` distinct from `t`), and image-token embeddings are unsupported and fail explicitly.
 - **MTP (Multi-Token Prediction) speculative decoding:** MTP tensors are accounted for in `qwen4-rt inspect`, but native speculative decoding is deferred until full 35B autoregressive profiling establishes whether MTP improves local decode throughput.
-- **Higher-precision BF16/F16 full-35B checkpoint comparison:** A full BF16 `Qwen4-35B-A3B` (~70 GB) exceeds 32 GB VRAM without heavy host offloading; differential fidelity targets the verified `Q4_K_M` GGUF against pinned `llama.cpp` (`e86f02bc`).
+- **Higher-precision BF16/F16 full-35B checkpoint comparison:** A full BF16 `Qwen4-35B-A3B` checkpoint totals **~111 GB** (~70 GB for the ~35B main trunk & MoE weights plus ~41 GB for the 20.48B-parameter `160M × 128` PLE n-gram table), exceeding 32 GB VRAM without heavy host offloading; differential fidelity targets the verified `Q4_K_M` GGUF against pinned `llama.cpp` (`e86f02bc`).
 - **Unsupported quantization types:** `NativeCudaEngine` supports `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q4_K`, `Q5_K`, `Q6_K` on GPU and those plus `IQ4_NL` for host PLE/token embeddings. Any other GGML quant type fails explicitly on load (`weights.rs` / `ple.rs`) with no silent substitution.
 
 ## 4. Explicitly Deferred Product Scope

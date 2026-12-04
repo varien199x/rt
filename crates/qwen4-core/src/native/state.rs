@@ -140,6 +140,13 @@ impl Qwen4HybridState {
         Ok(())
     }
 
+    pub fn checkpoint_byte_size(&self) -> u64 {
+        (self.n_recr_layers * self.ssm_state_bytes_per_layer
+            + self.n_recr_layers * self.ssm_conv_bytes_per_layer
+            + self.ple_conv_bytes
+            + self.active_tokens.len() * 4) as u64
+    }
+
     /// Captures a ~66 MiB recurrent/conv snapshot from GPU -> host RAM.
     pub fn capture_checkpoint(&self, id: u64, label: &str) -> Result<RecurrentCheckpoint> {
         let mut ssm_states_bytes = vec![0u8; self.n_recr_layers * self.ssm_state_bytes_per_layer];
@@ -215,7 +222,11 @@ impl BoundedCheckpointStore {
         }
     }
 
-    pub fn insert(&mut self, mut ck: RecurrentCheckpoint) -> Option<CheckpointSummary> {
+    pub fn budget_bytes(&self) -> u64 {
+        self.budget_bytes
+    }
+
+    pub fn insert(&mut self, mut ck: RecurrentCheckpoint, save_ms: f64) -> Option<CheckpointSummary> {
         let sz = ck.byte_size();
         if sz == 0 || sz > self.budget_bytes {
             return None;
@@ -223,11 +234,16 @@ impl BoundedCheckpointStore {
         ck.id = self.next_id;
         self.next_id += 1;
 
+        let mut evicted_count = 0usize;
+        let mut evicted_bytes = 0u64;
         while let Some(front) = self.entries.front() {
             if self.used_bytes + sz <= self.budget_bytes {
                 break;
             }
-            self.used_bytes = self.used_bytes.saturating_sub(front.byte_size());
+            let fsz = front.byte_size();
+            self.used_bytes = self.used_bytes.saturating_sub(fsz);
+            evicted_count += 1;
+            evicted_bytes += fsz;
             self.entries.pop_front();
         }
 
@@ -236,6 +252,9 @@ impl BoundedCheckpointStore {
             token_len: ck.tokens.len(),
             bytes: sz,
             label: ck.label.clone(),
+            save_ms,
+            evicted_count,
+            evicted_bytes,
         };
         self.used_bytes += sz;
         self.entries.push_back(ck);
@@ -284,6 +303,9 @@ impl BoundedCheckpointStore {
                 token_len: c.tokens.len(),
                 bytes: c.byte_size(),
                 label: c.label.clone(),
+                save_ms: 0.0,
+                evicted_count: 0,
+                evicted_bytes: 0,
             })
             .collect()
     }

@@ -214,9 +214,28 @@ pub fn run_agent_task(
         "backend": info.backend.label(),
         "harness": cfg.harness,
         "meter_mode": cfg.meter_mode,
+        "cache_policy": info.cache_policy,
+        "checkpoint_budget_bytes": info.checkpoint_budget_bytes,
+        "load_time_ms": info.load_time_ms,
         "prompt_system_tokens": prompt_system_tokens,
         "task": task,
     }))?;
+
+    let record_checkpoint = |engine: &dyn InferenceEngine,
+                             meter: &mut CumulativeMeter,
+                             ck: Option<qwen4_core::engine::CheckpointSummary>| {
+        if let Some(summary) = ck {
+            meter.checkpoint_saves += 1;
+            meter.checkpoint_evictions += summary.evicted_count;
+            meter.cumulative_checkpoint_save_ms += summary.save_ms;
+            // Every checkpoint save (including unused checkpoints) is billed to total inference expenditure.
+            meter.cumulative_infer_ms += summary.save_ms;
+            let retained_bytes: u64 = engine.list_checkpoints().iter().map(|c| c.bytes).sum();
+            if retained_bytes > meter.peak_checkpoint_bytes {
+                meter.peak_checkpoint_bytes = retained_bytes;
+            }
+        }
+    };
 
     let mut last_tokens: Vec<u32> = Vec::new();
 
@@ -354,7 +373,9 @@ pub fn run_agent_task(
             )?;
             if boundary_toks.len() < info.context_limit {
                 let rec = engine.reconcile_and_prefill(&boundary_toks)?;
-                let _ = engine.save_checkpoint(&format!("turn_{turn}_boundary"));
+                if let Ok(ck) = engine.save_checkpoint(&format!("turn_{turn}_boundary")) {
+                    record_checkpoint(engine, &mut meter, ck);
+                }
                 boundary_rec = Some(rec);
             }
         }
@@ -400,6 +421,8 @@ pub fn run_agent_task(
         meter.cumulative_prefill_tokens += gen_res.metrics.newly_prefilled_tokens;
         meter.cumulative_replayed_tokens += gen_res.metrics.replayed_tokens;
         meter.cumulative_cached_prefix_tokens += gen_res.metrics.cached_prefix_tokens;
+        meter.cumulative_checkpoint_restore_ms += gen_res.metrics.restore_ms;
+        meter.cumulative_ipc_overhead_ms += gen_res.metrics.ipc_overhead_ms;
         meter.cumulative_infer_ms += gen_res.metrics.prefill_ms + gen_res.metrics.decode_ms + gen_res.metrics.restore_ms;
         meter.elapsed_wall_s = wall_t0.elapsed().as_secs_f64();
 
@@ -451,7 +474,9 @@ pub fn run_agent_task(
 
         // Save natural boundary checkpoint after assistant generation (CheckpointAware only)
         if use_checkpoints {
-            let _ = engine.save_checkpoint(&format!("turn_{turn}_assistant"));
+            if let Ok(ck) = engine.save_checkpoint(&format!("turn_{turn}_assistant")) {
+                record_checkpoint(engine, &mut meter, ck);
+            }
         }
 
         // Response without tool calls terminates the agent task (PRD Section 9.3)
@@ -527,6 +552,9 @@ pub fn run_agent_task(
                         let rec = engine.reconcile_and_prefill(&new_toks)?;
                         let edit_ev = ContextEditEvent::from_reconcile(session.revision(), &rec);
                         meter.context_edit_count += 1;
+                        meter.cumulative_checkpoint_restore_ms += rec.restore_ms;
+                        meter.cumulative_replayed_tokens += rec.replayed_tokens;
+                        meter.cumulative_prefill_tokens += rec.replayed_tokens;
                         meter.cumulative_infer_ms += rec.restore_ms + rec.replay_ms;
                         if cfg.meter_mode == MeterMode::ComputeAware {
                             last_edit_note = Some(serde_json::to_string(&edit_ev)?);
@@ -574,12 +602,30 @@ pub fn run_agent_task(
                 cfg.preserve_thinking,
                 false,
             )?;
-            let _ = engine.reconcile_and_prefill(&next_toks);
-            let _ = engine.save_checkpoint(&format!("turn_{turn}_post_tool"));
+            if next_toks.len() < info.context_limit {
+                if let Ok(rec) = engine.reconcile_and_prefill(&next_toks) {
+                    meter.cumulative_checkpoint_restore_ms += rec.restore_ms;
+                    meter.cumulative_replayed_tokens += rec.replayed_tokens;
+                    meter.cumulative_prefill_tokens += rec.replayed_tokens;
+                    meter.cumulative_infer_ms += rec.restore_ms + rec.replay_ms;
+                }
+                if let Ok(ck) = engine.save_checkpoint(&format!("turn_{turn}_post_tool")) {
+                    record_checkpoint(engine, &mut meter, ck);
+                }
+            }
             last_tokens = next_toks;
         } else {
             last_tokens = prompt_tokens;
         }
+
+        // Persist updated end-of-turn meter snapshot (includes post-tool prefill & checkpoint saves)
+        meter.elapsed_wall_s = wall_t0.elapsed().as_secs_f64();
+        session.append_metric(&json!({
+            "turn": turn,
+            "phase": "post_tool",
+            "revision": session.revision(),
+            "meter": meter,
+        }))?;
 
         observer(AgentEvent::TurnMetrics {
             turn,

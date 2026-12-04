@@ -1649,6 +1649,7 @@ impl InferenceEngine for NativeCudaEngine {
             prefill_ms: reconcile.replay_ms,
             decode_ms,
             restore_ms: reconcile.restore_ms,
+            ipc_overhead_ms: 0.0,
             prefill_tok_per_s: prefill_tps,
             decode_tok_per_s: decode_tps,
             inter_token_latencies_ms: itl_ms,
@@ -1677,8 +1678,20 @@ impl InferenceEngine for NativeCudaEngine {
         if self.info.cache_policy != CachePolicy::CheckpointAware || self.state.active_tokens.is_empty() {
             return Ok(None);
         }
+        let est_sz = self.state.checkpoint_byte_size();
+        if est_sz == 0 || est_sz > self.checkpoints.budget_bytes() {
+            return Ok(None);
+        }
+        cuda_sync()?;
+        let t0 = Instant::now();
         let ck = self.state.capture_checkpoint(0, label)?;
-        Ok(self.checkpoints.insert(ck))
+        cuda_sync()?;
+        let mut summary = self.checkpoints.insert(ck, 0.0);
+        let save_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        if let Some(ref mut s) = summary {
+            s.save_ms = save_ms;
+        }
+        Ok(summary)
     }
 
     fn list_checkpoints(&self) -> Vec<CheckpointSummary> {

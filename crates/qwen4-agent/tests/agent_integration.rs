@@ -137,6 +137,9 @@ impl InferenceEngine for ScriptedEngine {
             token_len: len,
             bytes: 66 * 1024 * 1024,
             label: label.to_string(),
+            save_ms: 1.5,
+            evicted_count: 0,
+            evicted_bytes: 0,
         }))
     }
 
@@ -148,6 +151,9 @@ impl InferenceEngine for ScriptedEngine {
                 token_len: t.len(),
                 bytes: 66 * 1024 * 1024,
                 label: l.clone(),
+                save_ms: 0.0,
+                evicted_count: 0,
+                evicted_bytes: 0,
             })
             .collect()
     }
@@ -207,6 +213,10 @@ fn freehand_loop_bash_transcript_edit_and_rollback() {
     // Exactly 1 accepted context edit (the valid python3 prune; the malformed edit was rejected!)
     assert_eq!(outcome.context_edits.len(), 1);
     assert!(outcome.context_edits[0].current_tokens < outcome.context_edits[0].previous_tokens);
+    // Checkpoint save overhead (including unused checkpoints) MUST be billed into cumulative_infer_ms
+    assert!(outcome.meter.checkpoint_saves >= 4);
+    assert!(outcome.meter.cumulative_checkpoint_save_ms >= outcome.meter.checkpoint_saves as f64 * 1.5 - 1e-6);
+    assert!(outcome.meter.cumulative_infer_ms >= outcome.meter.cumulative_checkpoint_save_ms);
     // Append-only events.jsonl preserved full history despite transcript rewrite
     let events_text = std::fs::read_to_string(&store.events_path).unwrap();
     assert!(events_text.contains("\"context_edit\""));

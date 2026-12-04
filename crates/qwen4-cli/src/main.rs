@@ -768,6 +768,7 @@ fn cmd_bench(
             "decode_tok_per_s": res.metrics.decode_tok_per_s,
             "p50_itl_ms": p50_itl_ms,
             "p95_itl_ms": p95_itl_ms,
+            "ipc_overhead_ms": res.metrics.ipc_overhead_ms,
             "wall_ms": wall_ms,
             "vram_used_bytes": res.metrics.vram_used_bytes,
             "ram_rss_bytes": res.metrics.ram_rss_bytes,
@@ -838,6 +839,9 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
                 // 3. Checkpoint-aware reconstruction from history_before (natural message-boundary checkpoints)
                 engine.reset_state()?;
                 engine.set_cache_policy(CachePolicy::CheckpointAware);
+                let mut ckpt_build_save_ms = 0.0f64;
+                let mut ckpt_build_saves = 0usize;
+                let mut ckpt_build_evictions = 0usize;
                 for k in 1..=history_before.len() {
                     let prefix_toks = tokenizer.encode_chat(
                         &history_before[..k],
@@ -847,8 +851,13 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
                         false,
                     )?;
                     let _ = engine.reconcile_and_prefill(&prefix_toks)?;
-                    let _ = engine.save_checkpoint(&format!("msg_boundary_{k}"));
+                    if let Some(ck) = engine.save_checkpoint(&format!("msg_boundary_{k}"))? {
+                        ckpt_build_save_ms += ck.save_ms;
+                        ckpt_build_saves += 1;
+                        ckpt_build_evictions += ck.evicted_count;
+                    }
                 }
+                let ckpt_retained_bytes: u64 = engine.list_checkpoints().iter().map(|c| c.bytes).sum();
                 let _ = engine.reconcile_and_prefill(&toks_before)?;
                 let (ckpt_logits, ckpt_rec) = engine.eval_logits(&toks_after)?;
 
@@ -860,6 +869,12 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
                     "oracle_replay_ms": oracle_rec.replay_ms,
                     "ordinary_reconcile": ordinary_rec,
                     "ckpt_reconcile": ckpt_rec,
+                    "ckpt_build_saves": ckpt_build_saves,
+                    "ckpt_build_save_ms": ckpt_build_save_ms,
+                    "ckpt_build_evictions": ckpt_build_evictions,
+                    "ckpt_retained_bytes": ckpt_retained_bytes,
+                    "ckpt_edit_only_ms": ckpt_rec.restore_ms + ckpt_rec.replay_ms,
+                    "ckpt_total_incl_saves_ms": ckpt_build_save_ms + ckpt_rec.restore_ms + ckpt_rec.replay_ms,
                     "max_abs_logit_diff": fid.max_abs_diff,
                     "rmse": fid.rmse,
                     "kl_div": fid.kl_div_ref_to_cand,
@@ -870,6 +885,7 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
             json!({
                 "suite": "context",
                 "backend": backend_label,
+                "ckpt_budget_bytes": budget,
                 "cases": results,
             })
         }
@@ -906,9 +922,43 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
                 let (rl, _) = ref_eng.eval_logits(&toks)?;
                 ref_logits_list.push((toks, rl));
             }
+
+            // Long autoregressive greedy trajectories (128 tokens) to measure quantization-induced
+            // MoE routing divergence between FP32-activation native CUDA and Q8_1-activation llama.cpp.
+            let traj_prompts = [
+                (
+                    "code_explanation_128",
+                    ReasoningEffort::Off,
+                    vec![ChatMessage::user(
+                        "Explain step by step how a lock-free ring buffer works in Rust, including memory ordering guarantees for Acquire and Release.",
+                    )],
+                ),
+                (
+                    "algorithm_derivation_128",
+                    ReasoningEffort::Low,
+                    vec![ChatMessage::user(
+                        "Write a concise Python implementation of Dijkstra's shortest path algorithm using heapq, then analyze its time complexity.",
+                    )],
+                ),
+            ];
+            let cancel = Arc::new(AtomicBool::new(false));
+            let traj_sampling = SamplingParams::greedy(128);
+            let mut ref_trajs = Vec::new();
+            for (name, effort, p) in &traj_prompts {
+                let toks = tokenizer.encode_chat(p, &[], *effort, true, true)?;
+                ref_eng.reset_state()?;
+                let ref_gen = ref_eng.generate(&toks, &traj_sampling, &cancel, &mut |_, _| {})?;
+                let mut full_seq = toks.clone();
+                full_seq.extend_from_slice(&ref_gen.generated_token_ids);
+                ref_eng.reset_state()?;
+                let (end_logits, _) = ref_eng.eval_logits(&full_seq)?;
+                ref_trajs.push((*name, toks, ref_gen.generated_token_ids, ref_gen.text, end_logits));
+            }
+
             // Drop reference engine before loading native CUDA weights so both don't share 32GB VRAM at once!
             drop(ref_eng);
 
+            let mut traj_reports = Vec::new();
             if cfg!(feature = "cuda") {
                 let mut native_eng = NativeCudaEngine::load(model_path, cli.ctx, CachePolicy::FreshPrefill, budget)?;
                 for (i, (toks, rl)) in ref_logits_list.iter().enumerate() {
@@ -929,12 +979,66 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
                         "native_top1": f.cand_top1,
                     }));
                 }
+
+                for (name, toks, ref_ids, ref_text, ref_end_logits) in &ref_trajs {
+                    native_eng.reset_state()?;
+                    let nat_gen = native_eng.generate(toks, &traj_sampling, &cancel, &mut |_, _| {})?;
+                    let nat_ids = &nat_gen.generated_token_ids;
+                    let min_len = ref_ids.len().min(nat_ids.len());
+                    let max_len = ref_ids.len().max(nat_ids.len());
+                    let mut exact_prefix = 0usize;
+                    while exact_prefix < min_len && ref_ids[exact_prefix] == nat_ids[exact_prefix] {
+                        exact_prefix += 1;
+                    }
+                    let matching_positions = (0..min_len)
+                        .filter(|&k| ref_ids[k] == nat_ids[k])
+                        .count();
+                    let first_div = if exact_prefix < max_len {
+                        Some(json!({
+                            "step": exact_prefix,
+                            "ref_token_id": ref_ids.get(exact_prefix),
+                            "native_token_id": nat_ids.get(exact_prefix),
+                            "ref_piece": ref_ids.get(exact_prefix).map(|&id| String::from_utf8_lossy(tokenizer.decode_token_bytes(id)).into_owned()),
+                            "native_piece": nat_ids.get(exact_prefix).map(|&id| String::from_utf8_lossy(tokenizer.decode_token_bytes(id)).into_owned()),
+                        }))
+                    } else {
+                        None
+                    };
+                    // Teacher-forced end-of-trajectory logit comparison along the reference path
+                    let mut full_seq = toks.clone();
+                    full_seq.extend_from_slice(ref_ids);
+                    native_eng.reset_state()?;
+                    let (nat_end_logits, _) = native_eng.eval_logits(&full_seq)?;
+                    let end_fid = compare_logits(ref_end_logits, &nat_end_logits);
+
+                    traj_reports.push(json!({
+                        "name": name,
+                        "prompt_tokens": toks.len(),
+                        "ref_generated_tokens": ref_ids.len(),
+                        "native_generated_tokens": nat_ids.len(),
+                        "exact_matching_prefix_len": exact_prefix,
+                        "aligned_token_agreement": if max_len > 0 { matching_positions as f64 / max_len as f64 } else { 1.0 },
+                        "first_divergence": first_div,
+                        "teacher_forced_end_logits": {
+                            "seq_len": full_seq.len(),
+                            "max_abs_diff": end_fid.max_abs_diff,
+                            "rmse": end_fid.rmse,
+                            "kl_div_ref_to_native": end_fid.kl_div_ref_to_cand,
+                            "top1_match": end_fid.top1_match,
+                            "top5_overlap": end_fid.top5_overlap,
+                            "top10_overlap": end_fid.top10_overlap,
+                        },
+                        "ref_text_preview": ref_text.chars().take(240).collect::<String>(),
+                        "native_text_preview": nat_gen.text.chars().take(240).collect::<String>(),
+                    }));
+                }
             }
 
             json!({
                 "suite": "fidelity",
                 "tokenization_checks": tok_checks,
                 "differential_logits_ref_vs_native": diff_logits,
+                "autoregressive_trajectories_ref_vs_native": traj_reports,
             })
         }
         other => bail!("unknown eval suite '{other}' (expected: fidelity, context, agent)"),

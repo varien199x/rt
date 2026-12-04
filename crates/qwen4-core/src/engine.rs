@@ -89,6 +89,8 @@ pub struct TurnMetrics {
     pub prefill_ms: f64,
     pub decode_ms: f64,
     pub restore_ms: f64,
+    #[serde(default)]
+    pub ipc_overhead_ms: f64,
     pub prefill_tok_per_s: f64,
     pub decode_tok_per_s: f64,
     pub inter_token_latencies_ms: Vec<f64>,
@@ -128,6 +130,12 @@ pub struct CheckpointSummary {
     pub token_len: usize,
     pub bytes: u64,
     pub label: String,
+    #[serde(default)]
+    pub save_ms: f64,
+    #[serde(default)]
+    pub evicted_count: usize,
+    #[serde(default)]
+    pub evicted_bytes: u64,
 }
 
 /// Core local inference runtime trait implemented by both `LlamaRefEngine` and `NativeCudaEngine`.

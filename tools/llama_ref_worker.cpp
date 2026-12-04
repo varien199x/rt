@@ -111,9 +111,11 @@ static json reconcile_state(WorkerState & st, const std::vector<llama_token> & t
                 }
             }
             if (best) {
+                llama_synchronize(st.ctx);
                 auto tr0 = Clock::now();
                 llama_memory_clear(mem, true);
                 size_t got = llama_state_seq_set_data(st.ctx, best->state_bytes.data(), best->state_bytes.size(), 0);
+                llama_synchronize(st.ctx);
                 restore_ms = ms_since(tr0);
                 if (got > 0) {
                     restored_pos = best->tokens.size();
@@ -148,9 +150,11 @@ static json reconcile_state(WorkerState & st, const std::vector<llama_token> & t
             }
         }
         if (best) {
+            llama_synchronize(st.ctx);
             auto tr0 = Clock::now();
             llama_memory_clear(mem, true);
             size_t got = llama_state_seq_set_data(st.ctx, best->state_bytes.data(), best->state_bytes.size(), 0);
+            llama_synchronize(st.ctx);
             restore_ms = ms_since(tr0);
             if (got > 0) {
                 restored_pos = best->tokens.size();
@@ -437,11 +441,18 @@ int main(int argc, char ** argv) {
             std::string label = req.value("label", "");
             size_t sz = llama_state_seq_get_size(st.ctx, 0);
             if (sz == 0 || sz > st.ckpt_budget_bytes || st.active_tokens.empty()) {
-                std::cout << json{{"saved", false}, {"bytes", sz}}.dump() << "\n" << std::flush;
+                std::cout << json{{"saved", false}, {"bytes", sz}, {"save_ms", 0.0}, {"evicted_count", 0}, {"evicted_bytes", 0}}.dump() << "\n" << std::flush;
                 continue;
             }
+            llama_synchronize(st.ctx);
+            auto ts0 = Clock::now();
+            size_t evicted_count = 0;
+            size_t evicted_bytes = 0;
             while (!st.checkpoints.empty() && st.ckpt_used_bytes + sz > st.ckpt_budget_bytes) {
-                st.ckpt_used_bytes -= st.checkpoints.front().state_bytes.size();
+                size_t fsz = st.checkpoints.front().state_bytes.size();
+                st.ckpt_used_bytes -= fsz;
+                evicted_count++;
+                evicted_bytes += fsz;
                 st.checkpoints.pop_front();
             }
             Checkpoint ck;
@@ -450,8 +461,10 @@ int main(int argc, char ** argv) {
             ck.tokens = st.active_tokens;
             ck.state_bytes.resize(sz);
             size_t got = llama_state_seq_get_data(st.ctx, ck.state_bytes.data(), ck.state_bytes.size(), 0);
+            llama_synchronize(st.ctx);
+            double save_ms = ms_since(ts0);
             if (got == 0) {
-                std::cout << json{{"saved", false}}.dump() << "\n" << std::flush;
+                std::cout << json{{"saved", false}, {"save_ms", save_ms}, {"evicted_count", evicted_count}, {"evicted_bytes", evicted_bytes}}.dump() << "\n" << std::flush;
                 continue;
             }
             ck.state_bytes.resize(got);
@@ -464,6 +477,9 @@ int main(int argc, char ** argv) {
                 {"id", id},
                 {"token_len", st.active_tokens.size()},
                 {"bytes", got},
+                {"save_ms", save_ms},
+                {"evicted_count", evicted_count},
+                {"evicted_bytes", evicted_bytes},
                 {"retained_ids", retained}
             }.dump() << "\n" << std::flush;
         } else if (cmd == "generate") {
@@ -495,6 +511,7 @@ int main(int argc, char ** argv) {
             std::string finish_reason = "length";
             size_t gen_count = 0;
             size_t decode_steps_done = 0;
+            double emit_ipc_ms = 0.0;
 
             for (int step = 0; step < max_tokens; ++step) {
                 llama_synchronize(st.ctx);
@@ -515,8 +532,10 @@ int main(int argc, char ** argv) {
                     break;
                 }
 
+                auto t_emit0 = Clock::now();
                 std::string piece = token_to_piece(st.vocab, next);
                 std::cout << json{{"type", "token"}, {"id", next}, {"text", piece}}.dump(-1, ' ', false, json::error_handler_t::replace) << "\n" << std::flush;
+                emit_ipc_ms += ms_since(t_emit0);
                 gen_count++;
 
                 // Advance inference state by 1 token
@@ -542,7 +561,8 @@ int main(int argc, char ** argv) {
                 }
             }
 
-            double decode_ms = decode_steps_done > 0 ? ms_since(t_decode0) : 0.0;
+            double raw_decode_ms = decode_steps_done > 0 ? ms_since(t_decode0) : 0.0;
+            double decode_ms = std::max(0.0, raw_decode_ms - emit_ipc_ms);
             double prefill_tps = prefill_ms > 0.0 ? (replayed * 1000.0 / prefill_ms) : 0.0;
             double decode_tps = (decode_ms > 0.0 && decode_steps_done > 0) ? (decode_steps_done * 1000.0 / decode_ms) : 0.0;
 
@@ -557,6 +577,7 @@ int main(int argc, char ** argv) {
                 {"prefill_ms", prefill_ms},
                 {"decode_ms", decode_ms},
                 {"restore_ms", restore_ms},
+                {"ipc_overhead_ms", emit_ipc_ms},
                 {"prefill_tok_per_s", prefill_tps},
                 {"decode_tok_per_s", decode_tps},
                 {"inter_token_latencies_ms", itl_ms},

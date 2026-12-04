@@ -77,7 +77,7 @@ bash scripts/run_full_35b_eval.sh
 
 ### C. Agent Isolation, Session Integrity & Minimalism Audit
 - **Kernel-enforced eval isolation (`sandbox_isolation.rs`):** Verified live under `QWEN4_SANDBOX=bwrap` that host filesystem read/write escapes, outbound network sockets, host env secret leaks, and detached `setsid` background daemons (escaping Bash process groups) are all blocked/reaped independently of Bash process-group management, while workspace writes and `$FREEHAND_TRANSCRIPT` edits succeed. `Conventional` `read_file`/`write_file` path and symlink escapes are explicitly rejected.
-- **Minimalism audit (`scripts/minimalism_audit.sh`):** Stripped CUDA release binary `4.6 MiB`, only non-system dynamic lib `libcudart.so.13`, `18` direct Cargo deps (`115` transitive), `1` exposed tool (`bash`) in Freehand mode, `0` external services.
+- **Minimalism audit (`scripts/minimalism_audit.sh`):** Stripped CUDA release binary `4.7 MiB`, only non-system dynamic lib `libcudart.so.13`, `9` root `[workspace.dependencies]` entries, `11` unique direct external crate dependencies across all 4 workspace crates (`qwen4-core`: 7, `qwen4-agent`: 5, `qwen4-tui`: 5, `qwen4-cli`: 4), `115` total packages in `Cargo.lock` (`111` resolved external crates + `4` workspace members), `1` exposed tool (`bash`) in Freehand mode, `0` external services.
 
 ### D. Production 40-Layer `Qwen4-35B-A3B` Measurements
 - **Not yet measured.** Run `bash scripts/run_full_35b_eval.sh` once Shards 2 & 3 are available locally (see [LIMITATIONS.md](LIMITATIONS.md)).
