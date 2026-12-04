@@ -10,6 +10,7 @@ enum Q4Type : int {
     T_F32    = 0,
     T_F16    = 1,
     T_Q4_0   = 2,
+    T_Q5_0   = 6,
     T_Q8_0   = 8,
     T_Q4_K   = 12,
     T_Q5_K   = 13,
@@ -135,6 +136,26 @@ __device__ float warp_dot_row(const uint8_t * w_row, int w_type, const float * x
             }
             acc += d * s;
         }
+    } else if (w_type == T_Q5_0) {
+        const int nb = K / 32;
+        for (int b = lane; b < nb; b += 32) {
+            const uint8_t * blk = w_row + (size_t)b * 22;
+            uint16_t d_bits = (uint16_t)blk[0] | ((uint16_t)blk[1] << 8);
+            float d = fp16_to_f32(d_bits);
+            uint32_t qh = (uint32_t)blk[2] | ((uint32_t)blk[3] << 8) | ((uint32_t)blk[4] << 16) | ((uint32_t)blk[5] << 24);
+            const uint8_t * qs = blk + 6;
+            const float * xb = x + b * 32;
+            float s = 0.0f;
+            #pragma unroll
+            for (int j = 0; j < 16; ++j) {
+                int xh0 = ((qh >> j) & 1u) << 4;
+                int xh1 = ((qh >> (j + 16)) & 1u) << 4;
+                int lo = ((qs[j] & 0x0F) | xh0) - 16;
+                int hi = ((qs[j] >> 4) | xh1) - 16;
+                s += (float)lo * xb[j] + (float)hi * xb[j + 16];
+            }
+            acc += d * s;
+        }
     } else if (w_type == T_Q4_K) {
         const int nb = K / 256;
         for (int b = 0; b < nb; ++b) {
@@ -231,6 +252,7 @@ __device__ __forceinline__ size_t row_byte_stride(int w_type, int K) {
         case T_F16:  return (size_t)K * 2;
         case T_BF16: return (size_t)K * 2;
         case T_Q4_0: return (size_t)(K / 32) * 18;
+        case T_Q5_0: return (size_t)(K / 32) * 22;
         case T_Q8_0: return (size_t)(K / 32) * 34;
         case T_Q4_K: return (size_t)(K / 256) * 144;
         case T_Q5_K: return (size_t)(K / 256) * 176;
@@ -336,6 +358,30 @@ __global__ void k_qmatvec_tiled(
             for (int j = 0; j < 16; ++j) {
                 float lo = (float)((qs[j] & 0x0F) - 8);
                 float hi = (float)((qs[j] >> 4) - 8);
+                for (int ti = 0; ti < nt; ++ti) {
+                    const float * xb = x_base + (size_t)ti * K + b * 32;
+                    s[ti] += lo * xb[j] + hi * xb[j + 16];
+                }
+            }
+            for (int ti = 0; ti < nt; ++ti) acc[ti] += d * s[ti];
+        }
+    } else if (w_type == T_Q5_0) {
+        const int nb = K / 32;
+        for (int b = lane; b < nb; b += 32) {
+            const uint8_t * blk = w_row + (size_t)b * 22;
+            uint16_t d_bits = (uint16_t)blk[0] | ((uint16_t)blk[1] << 8);
+            float d = fp16_to_f32(d_bits);
+            uint32_t qh = (uint32_t)blk[2] | ((uint32_t)blk[3] << 8) | ((uint32_t)blk[4] << 16) | ((uint32_t)blk[5] << 24);
+            const uint8_t * qs = blk + 6;
+            float s[TILE_T];
+            #pragma unroll
+            for (int ti = 0; ti < TILE_T; ++ti) s[ti] = 0.0f;
+            #pragma unroll
+            for (int j = 0; j < 16; ++j) {
+                int xh0 = ((qh >> j) & 1u) << 4;
+                int xh1 = ((qh >> (j + 16)) & 1u) << 4;
+                float lo = (float)(((qs[j] & 0x0F) | xh0) - 16);
+                float hi = (float)(((qs[j] >> 4) | xh1) - 16);
                 for (int ti = 0; ti < nt; ++ti) {
                     const float * xb = x_base + (size_t)ti * K + b * 32;
                     s[ti] += lo * xb[j] + hi * xb[j + 16];
@@ -681,7 +727,8 @@ __global__ void k_ple_gate_value(
 __global__ void k_ple_dilated_conv_add(
     float * __restrict__ state,
     const float * __restrict__ x,
-    const float * __restrict__ w,
+    const uint8_t * __restrict__ w,
+    int w_type,
     const float * __restrict__ gated,
     float * __restrict__ res_hc,
     int channels,
@@ -705,7 +752,12 @@ __global__ void k_ple_dilated_conv_add(
         float acc = 0.0f;
         for (int k = 0; k < kern; ++k) {
             int pos = hist + t - (kern - 1 - k) * dil;
-            acc += w[(size_t)ch * kern + k] * read_seq(pos);
+            size_t wi = (size_t)ch * kern + k;
+            float wv = 0.0f;
+            if (w_type == T_F32) wv = reinterpret_cast<const float *>(w)[wi];
+            else if (w_type == T_F16) wv = fp16_to_f32(reinterpret_cast<const uint16_t *>(w)[wi]);
+            else if (w_type == T_BF16) wv = bf16_to_f32(reinterpret_cast<const uint16_t *>(w)[wi]);
+            acc += wv * read_seq(pos);
         }
         float conv_silu = acc / (1.0f + expf(-acc));
         size_t off = (size_t)t * channels + ch;
@@ -1546,8 +1598,8 @@ int q4_cuda_ple_gate_value(const float * key_norm, const float * query_norm, con
     return (int)cudaGetLastError();
 }
 
-int q4_cuda_ple_dilated_conv_add(float * state, const float * x, const float * w, const float * gated, float * res_hc, int channels, int T, int kern, int dil) {
-    k_ple_dilated_conv_add<<<(channels + 255) / 256, 256>>>(state, x, w, gated, res_hc, channels, T, kern, dil);
+int q4_cuda_ple_dilated_conv_add(float * state, const float * x, const void * w, int w_type, const float * gated, float * res_hc, int channels, int T, int kern, int dil) {
+    k_ple_dilated_conv_add<<<(channels + 255) / 256, 256>>>(state, x, (const uint8_t *)w, w_type, gated, res_hc, channels, T, kern, dil);
     return (int)cudaGetLastError();
 }
 

@@ -98,6 +98,131 @@ pub fn dequantize_row_to_f32(ggml_type: GgmlType, row_bytes: &[u8], out: &mut [f
                 }
             }
         }
+        GgmlType::Q4_0 => {
+            let n_blocks = n / 32;
+            for b in 0..n_blocks {
+                let blk = &row_bytes[b * 18..(b + 1) * 18];
+                let d = f16::from_le_bytes([blk[0], blk[1]]).to_f32();
+                let dst = &mut out[b * 32..(b + 1) * 32];
+                for j in 0..16 {
+                    let byte = blk[2 + j];
+                    dst[j] = d * ((byte & 0x0F) as i32 - 8) as f32;
+                    dst[j + 16] = d * ((byte >> 4) as i32 - 8) as f32;
+                }
+            }
+        }
+        GgmlType::Q5_0 => {
+            // Block: f16 d (2B) + u32 qh (4B) + 16B qs = 22B
+            let n_blocks = n / 32;
+            for b in 0..n_blocks {
+                let blk = &row_bytes[b * 22..(b + 1) * 22];
+                let d = f16::from_le_bytes([blk[0], blk[1]]).to_f32();
+                let qh = u32::from_le_bytes([blk[2], blk[3], blk[4], blk[5]]);
+                let dst = &mut out[b * 32..(b + 1) * 32];
+                for j in 0..16 {
+                    let byte = blk[6 + j];
+                    let xh_0 = (((qh >> j) & 1) << 4) as i32;
+                    let xh_1 = (((qh >> (j + 16)) & 1) << 4) as i32;
+                    dst[j] = d * (((byte & 0x0F) as i32 | xh_0) - 16) as f32;
+                    dst[j + 16] = d * (((byte >> 4) as i32 | xh_1) - 16) as f32;
+                }
+            }
+        }
+        GgmlType::Q4K => {
+            let n_blocks = n / 256;
+            for b in 0..n_blocks {
+                let blk = &row_bytes[b * 144..(b + 1) * 144];
+                let d = f16::from_le_bytes([blk[0], blk[1]]).to_f32();
+                let dmin = f16::from_le_bytes([blk[2], blk[3]]).to_f32();
+                let sc = &blk[4..16];
+                let qs = &blk[16..144];
+                let dst = &mut out[b * 256..(b + 1) * 256];
+                let get_sm = |j: usize| -> (u8, u8) {
+                    if j < 4 {
+                        (sc[j] & 63, sc[j + 4] & 63)
+                    } else {
+                        ((sc[j + 4] & 0x0F) | ((sc[j - 4] >> 6) << 4), (sc[j + 4] >> 4) | ((sc[j] >> 6) << 4))
+                    }
+                };
+                for j in 0..4 {
+                    let (s0, m0) = get_sm(2 * j);
+                    let (s1, m1) = get_sm(2 * j + 1);
+                    let d0 = d * s0 as f32;
+                    let min0 = dmin * m0 as f32;
+                    let d1 = d * s1 as f32;
+                    let min1 = dmin * m1 as f32;
+                    for l in 0..32 {
+                        let q = qs[j * 32 + l];
+                        dst[j * 64 + l] = d0 * (q & 0x0F) as f32 - min0;
+                        dst[j * 64 + 32 + l] = d1 * (q >> 4) as f32 - min1;
+                    }
+                }
+            }
+        }
+        GgmlType::Q5K => {
+            let n_blocks = n / 256;
+            for b in 0..n_blocks {
+                let blk = &row_bytes[b * 176..(b + 1) * 176];
+                let d = f16::from_le_bytes([blk[0], blk[1]]).to_f32();
+                let dmin = f16::from_le_bytes([blk[2], blk[3]]).to_f32();
+                let sc = &blk[4..16];
+                let qh = &blk[16..48];
+                let qs = &blk[48..176];
+                let dst = &mut out[b * 256..(b + 1) * 256];
+                let get_sm = |j: usize| -> (u8, u8) {
+                    if j < 4 {
+                        (sc[j] & 63, sc[j + 4] & 63)
+                    } else {
+                        ((sc[j + 4] & 0x0F) | ((sc[j - 4] >> 6) << 4), (sc[j + 4] >> 4) | ((sc[j] >> 6) << 4))
+                    }
+                };
+                for j in 0..4 {
+                    let (s0, m0) = get_sm(2 * j);
+                    let (s1, m1) = get_sm(2 * j + 1);
+                    let d0 = d * s0 as f32;
+                    let min0 = dmin * m0 as f32;
+                    let d1 = d * s1 as f32;
+                    let min1 = dmin * m1 as f32;
+                    let u0 = 1u8 << (2 * j);
+                    let u1 = 1u8 << (2 * j + 1);
+                    for l in 0..32 {
+                        let q = qs[j * 32 + l];
+                        let q0 = (q & 0x0F) + if (qh[l] & u0) != 0 { 16 } else { 0 };
+                        let q1 = (q >> 4) + if (qh[l] & u1) != 0 { 16 } else { 0 };
+                        dst[j * 64 + l] = d0 * q0 as f32 - min0;
+                        dst[j * 64 + 32 + l] = d1 * q1 as f32 - min1;
+                    }
+                }
+            }
+        }
+        GgmlType::Q6K => {
+            let n_blocks = n / 256;
+            for b in 0..n_blocks {
+                let blk = &row_bytes[b * 210..(b + 1) * 210];
+                let ql = &blk[0..128];
+                let qh = &blk[128..192];
+                let sc = &blk[192..208];
+                let d = f16::from_le_bytes([blk[208], blk[209]]).to_f32();
+                let dst = &mut out[b * 256..(b + 1) * 256];
+                for hi in 0..2 {
+                    let qlp = &ql[hi * 64..];
+                    let qhp = &qh[hi * 32..];
+                    let scp = &sc[hi * 8..];
+                    let dp = &mut dst[hi * 128..];
+                    for l in 0..32 {
+                        let is = l / 16;
+                        let q1 = ((qlp[l] & 0x0F) | (((qhp[l] >> 0) & 3) << 4)) as i32 - 32;
+                        let q2 = ((qlp[l + 32] & 0x0F) | (((qhp[l] >> 2) & 3) << 4)) as i32 - 32;
+                        let q3 = ((qlp[l] >> 4) | (((qhp[l] >> 4) & 3) << 4)) as i32 - 32;
+                        let q4 = ((qlp[l + 32] >> 4) | (((qhp[l] >> 6) & 3) << 4)) as i32 - 32;
+                        dp[l] = d * (scp[is] as i8 as f32) * (q1 as f32);
+                        dp[l + 32] = d * (scp[is + 2] as i8 as f32) * (q2 as f32);
+                        dp[l + 64] = d * (scp[is + 4] as i8 as f32) * (q3 as f32);
+                        dp[l + 96] = d * (scp[is + 6] as i8 as f32) * (q4 as f32);
+                    }
+                }
+            }
+        }
         GgmlType::IQ4NL => {
             // Block: f16 d (2B) + 16B packed nibbles (low nibbles -> 0..16, high nibbles -> 16..32)
             let n_blocks = n / 32;

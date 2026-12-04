@@ -2,11 +2,9 @@
 
 A lightweight, Rust-native CUDA/Blackwell inference engine and Freehand-compatible agent runtime targeting **`Qwen/Qwen4-35B-A3B`** (`Q4_K_M` GGUF) on NVIDIA RTX 5090 (32 GB VRAM) under Linux / WSL2.
 
-## Design Goals
-
-1. **Model-directed, cache-aware context management:** The model inspects and edits its own `transcript.json` via a single `bash` tool. At generation boundaries (and mid-turn), the runtime validates edits transactionally, applies the exact Qwen4 chat template and 248,320-token BPE tokenizer, finds the longest identical token prefix, restores the latest compatible bounded hybrid inference-state checkpoint (`~66.16 MiB` fixed-size recurrent state + `O(1)` QSA KV/indexer truncation), replays only the changed suffix, and exposes real measured replay costs without prescribing compaction.
-2. **Observable Unix-utility terminal workspace:** Single stripped `4.6 MiB` executable (`qwen4-rt`) with interactive Ratatui TUI (`F1 Chat`, `F2 Context`, `F3 Shell`, `F4 Stats`), persistent stdio JSONL worker (`worker --jsonl`), CLI subcommands, and zero HTTP/localhost networking.
-3. **Controlled experimental rigor:** Dual-backend architecture separating the inference core (`rust-cuda-native` vs pinned `llama.cpp-ref` bridge) from the agent runtime (`freehand`, `freehand-no-edit`, `conventional`), enabling apples-to-apples fidelity, throughput, and end-to-end compute-per-solved-task measurement.
+> **Milestone Status:**
+> - **Implementation milestone:** Complete and frozen.
+> - **Experimental validation milestone (production 40-layer `Qwen4-35B-A3B`):** Pending completion of the 32.9 GB GGUF download (Shards 2 & 3). All numerical, throughput, and context-edit measurements reported below are **explicitly labeled** as either **Real Shard-1 Artifact Verification** or **Reduced 4-Layer Test Model Measurements** — never extrapolated to production 35B claims.
 
 ## Pinned Authority Revisions (`pins.json`)
 
@@ -22,77 +20,64 @@ A lightweight, Rust-native CUDA/Blackwell inference engine and Freehand-compatib
 ```text
 qwen4-rt (Ratatui TUI / CLI / JSONL stdio worker)
         │
-  qwen4-agent (Transactional session/, Freehand & Conventional loops, POSIX-setsid bash, compute meter)
+  qwen4-agent (Transactional session/, Freehand & Conventional loops, bwrap-isolated bash, compute meter)
         │
   qwen4-core (GGUF mmap, 248K BPE tokenizer, Qwen4 Jinja serializer & XML tool parser, hybrid checkpoints)
-        ├── NativeCudaEngine (Blackwell sm_120 CUDA kernels + host-mmap IQ4_NL PLE table)
+        ├── NativeCudaEngine (Blackwell sm_120 CUDA kernels + host-mmap IQ4_NL/Q5_0/Q4_K PLE/embd)
         └── LlamaRefEngine   (persistent stdio JSONL bridge to pinned libllama / llama-ref-worker)
 ```
 
-### Qwen4-35B-A3B Hybrid State & 32 GB VRAM Budget
+- **Hybrid state layout (`Qwen4-35B-A3B`):** 40 layers = `10 × (3 × Gated DeltaNet + 1 × QSA)`. Destructive recurrent state is fixed-size (`66.16 MiB` total across 30 DeltaNet layers + 1 PLE dilated conv1d); append-only QSA FP16 KV + raw/4-token-pooled Lightning Indexer caches truncate in `O(1)` time for any prefix; `per_layer_token_embd.weight` (`~11.5 GiB`) remains host-mmap'd.
+- **Evaluation isolation:** `evals/agent_suite.py` enforces `QWEN4_SANDBOX=bwrap` by default (`bwrap --unshare-all --die-with-parent --clearenv`), providing kernel-enforced filesystem, PID-namespace, and network isolation independently of Bash `setsid`/`killpg` process-group management.
 
-- **40 layers** = `10 × (3 × Gated DeltaNet + 1 × Qwen Sparse Attention)`, `n_embd = 2048`, Hyper-Connections `hc = 4`, `hc_low_rank = 256`, `256` routed experts (`top-8`), shared gated expert, `vocab_size = 248,320`.
-- **Host-resident mmap PLE table:** `per_layer_token_embd.weight` (`160,003,086 × 128`, `IQ4_NL`, `~11.5 GiB`) stays memory-mapped on host ext4 with 64-bit XOR n-gram hashing + EOS resets, leaving the `~21 GiB` trunk + experts resident inside 32 GB RTX 5090 VRAM.
-- **Fixed-size recurrent checkpoints (`66.16 MiB` total):** 30 DeltaNet layers (`S [32×128×128]` + conv1d `[3×8192]`) + 1 PLE dilated conv1d (`[9×8192]`).
-- **O(1)-truncatable QSA state (10 layers):** FP16 KV cache (`2` KV heads × `256`) + raw/4-token-pooled Lightning Indexer keys (`128` dim, partial NeoX RoPE `64` dim, `top_k = 2048`). Truncating back to any checkpoint prefix costs zero replay work on QSA caches.
-
-## Build & Setup (WSL2 Ubuntu + CUDA 13.3 / Blackwell `sm_120`)
+## Build & Run
 
 ```bash
-# 1. Build Rust-native CUDA runtime & run workspace tests
+# Build Rust-native CUDA runtime & run workspace tests
 bash scripts/build_rust.sh --cuda
 
-# 2. Build pinned llama.cpp CUDA (sm_120a) + persistent llama-ref-worker bridge
+# Build pinned llama.cpp CUDA (sm_120a) + persistent llama-ref-worker bridge
 bash scripts/build_llamacpp.sh
 
-# 3. Download & SHA-256 verify pinned Qwen4-35B-A3B tokenizer + Q4_K_M GGUF shards (32.9 GB)
+# Download & verify pinned Qwen4-35B-A3B Q4_K_M shards (32.9 GB)
 bash scripts/download_model.sh
+
+# Run the complete prioritized 40-layer Qwen4-35B-A3B validation suite (once all 3 shards are present)
+bash scripts/run_full_35b_eval.sh
 ```
 
-## CLI Entrypoints
+---
 
-```bash
-qwen4-rt                                          # Interactive Ratatui TUI
-qwen4-rt doctor --json                            # GPU, VRAM, model, and backend diagnostics
-qwen4-rt models --json                            # Discover local GGUF models
-qwen4-rt inspect <model.gguf> --json              # Full Qwen4 hparams & PRD Sec. 5 memory breakdown
-qwen4-rt chat -m <model.gguf> --backend native-cuda
-qwen4-rt run  -m <model.gguf> --backend native-cuda -p "Explain QSA pooling."
-qwen4-rt agent -m <model.gguf> --harness freehand --cache-policy checkpoint-aware --meter compute-aware -p "<task>"
-qwen4-rt worker -m <model.gguf> --jsonl           # Persistent versioned stdio JSONL worker
-qwen4-rt bench -m <model.gguf> --json --prompt-lens 128,512,2048,8192,32768 --gen-tokens 64
-qwen4-rt eval -m <model.gguf> --suite fidelity    # Pinned llama.cpp vs NativeCudaEngine logits + tokenizer
-qwen4-rt eval -m <model.gguf> --suite context     # 9 transcript-edit reconstruction cases vs fresh prefill
-python3 evals/agent_suite.py --model <model.gguf> --conditions A,B,C,D,E,F --out results/agent_eval.json
-```
+## Verification Evidence (Strictly Separated by Scope)
 
-## Verified Results (RTX 5090, WSL2 Ubuntu 26.04, CUDA 13.3)
+### A. Production Artifact Verification (Real `Qwen4-35B-A3B` Shard 1 + Official Tokenizer)
+- Verified exact 40-layer `qwen4exp` hparams from `Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf` (`n_embd=2048`, `hc=4`, `hc_low_rank=256`, `256` routed experts `top-8`, `30` DeltaNet + `10` QSA, `16` PLE heads × `128`, `248,320` vocab).
+- **100% token-for-token parity** (`11/11` diverse English/code/JSON/SQL/URL/Unicode/CJK/emoji/bash inputs) between Rust `Qwen4Tokenizer` and pinned official Hugging Face `Qwen/Qwen4-35B-A3B/tokenizer-compat/tokenizer.json`.
+- Anti-injection verification: literal `<|im_end|>`, `<tool_call>`, `</think>` in user text never emit special control IDs.
+- PLE n-gram hashing continuity verified identical between single-shot and chunked prefill.
 
-### 1. Real 248,320-Token Vocabulary & Hparams (Shard 1 GGUF)
-- Exact header/hparams parsing on `Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf` (`40` layers, `248,320` vocab, `ignore_merges = true`, `16` PLE heads × `128`).
-- **100% token-for-token parity** (`11/11` diverse English/code/JSON/SQL/URL/Unicode/CJK/emoji/bash inputs) against pinned Hugging Face `Qwen/Qwen4-35B-A3B/tokenizer-compat/tokenizer.json`.
-- Anti-injection verification: literal `<|im_end|>`, `<tool_call>`, `</think>` in user text never emit control token IDs.
-- Single-shot vs chunked PLE n-gram hashing identity verified.
+### B. Reduced 4-Layer `qwen4exp` Test Model Measurements (RTX 5090, WSL2 Ubuntu 26.04, CUDA 13.3)
+> **Scope note:** Measurements in Section B use a miniature 4-layer `qwen4exp` test model (`n_embd=256`, `3×DeltaNet + 1×QSA`, `top_k=16` sparse blocks, `16` MoE experts `top-4`, `8×32` PLE) in both `F32` (78.5 MB) and `llama-quantize Q4_K_M` (12.8 MB: `Q4_K`, `Q6_K`, `Q5_0`, `F16`, `F32`). They validate kernel math, state invariance, and synchronization only; they do **not** measure production 35B speed or quality.
 
-### 2. Quantized CUDA Kernel & Differential Numerical Fidelity
-- Exact CPU-vs-GPU verification (`< 1e-3` max error) on RTX 5090 for `Q8_0`, `Q4_K`, `Q5_K`, `Q6_K` GEMV, Hyper-Connections (`< 1e-5`), and Gated DeltaNet checkpoint save/restore/replay (`< 1e-6`).
-- End-to-end differential logits comparison (`llama.cpp-ref` @ `e86f02bc` vs `rust-cuda-native`) on architecture-complete 4-layer `qwen4exp` test GGUF exercising HC + PLE + 3×DeltaNet + sparse QSA (`top_k = 16` blocks) + 16-expert MoE + shared expert:
-  - Prompt 0 (`105 tok`): **`KL = 4.25e-8`**, `RMSE = 2.91e-4`, `max_abs = 1.14e-3`, **`top1 = exact`**, **`top10 = 10/10`**.
-  - Prompt 1 (`116 tok`, exact 4-tok block boundary): **`KL = 3.56e-8`**, `RMSE = 2.61e-4`, `max_abs = 8.44e-4`, **`top1 = exact`**, **`top10 = 10/10`**.
+1. **Differential Numerical Fidelity (`pinned llama.cpp @ e86f02bc` vs `NativeCudaEngine`, `differential_reduced.rs`):**
+   - **Reduced `F32` (`64..1024 tok`):** `KL = 7.28e-8..5.25e-7`, `RMSE = 3.88e-4..1.03e-3`, `top1 = 5/5`, `top10 = 10/10` at every length. Free-running 32-step greedy decode: **`32/32` exact token match** (`post-decode KL = 7.83e-8`, `vs_fresh_max = 4.56e-6`). 6-step repeated live context edits: `vs_fresh_max ≤ 1.19e-7`, `vs_llama_kl ≤ 5.36e-6`, `top1 = 6/6`.
+   - **Reduced `Q4_K_M` (`64..1024 tok`):** `KL = 1.92e-5..7.03e-5`, `RMSE = 6.27e-3..1.18e-2`, `top1 = 5/5`, `top10 = 10/10` at every length (residual `~7e-3` RMSE reflects `llama.cpp`'s 8-bit `Q8_1`/`Q8_K` activation quantization vs our FP32-activation dequant). Teacher-forced 32-step incremental decode: `vs_fresh_max = 5.30e-6`, `vs_llama_kl = 3.33e-5`, `top1 = true`, `top10 = 9/10`. 6-step repeated live edits: `vs_fresh_max = 0.00e0` on all 6 steps, `top1 = 6/6`.
+   - **Standalone GPU vs CPU quant kernel tests (`cuda_kernels_verify.rs`):** `Q8_0`, `Q4_K`, `Q5_K`, `Q6_K` GEMV (`< 1e-3`), HC (`< 1e-5`), DeltaNet save/restore (`< 1e-6`).
 
-### 3. Context-Edit State Reconstruction Invariance (9 Transcript Edit Cases + 3 Session Tests)
-- All 9 transcript-edit patterns (append, tail removal, large tool-log summarization, first-user edit, message reordering, revision restore, cross-4-token QSA block boundary edit, cross-checkpoint edit, non-prefix token shift) matched fresh prefill with **`0.0` max absolute logit diff (`KL = 0.0`, `RMSE = 0.0`)** on `NativeCudaEngine` (`0.31–0.97 ms` restore, **32×–100× faster replay** on tail appends/removals/edits vs ordinary prefix cache).
-- Session layer tests verify malformed JSON rejection + atomic rollback, revision restoration, mid-turn `$FREEHAND_TRANSCRIPT` edits from live Bash, and POSIX process-group (`setsid` / `killpg`) timeout reaping.
+2. **Audited Context-Edit State Reconstruction (Reduced 4-Layer Model, Unbiased `OrdinaryPrefix`, GPU-Synced):**
+   `toks_before` represents the completed prior turn (`add_generation_prompt = false`), so pure appends reuse 100% of `OrdinaryPrefix` directly without artificial penalty:
+   - `append_new_message` (pure append): `OrdinaryPrefix = 41 tok / 1.33 ms (fresh=false)` vs `CheckpointAware = 41 tok / 1.43 ms` (**0.93× parity**, `max_diff = 0.00e0`).
+   - Late-history backward edits (`remove_final_message`, `edit_across_checkpoint_boundary`): `OrdinaryPrefix = 29.1–32.1 ms (fresh=true)` vs `CheckpointAware = 1.46–2.09 ms` (**15.4×–20.0× faster**, `max_diff = 0.00e0`).
+   - Short log summarization / revision restore (`replace_large_log_with_summary`, `restore_earlier_revision`): **2.44×–2.49× faster** (`max_diff = 0.00e0`).
+   - Early-history edits (`edit_first_user_message`, `reorder_historical_messages`, `edit_across_qsa_4tok_block_boundary`, `edit_causing_non_prefix_token_shift`): **0.85×–1.27×** (`max_diff = 0.00e0`) — demonstrating directly that early edits invalidate most of the suffix.
 
-### 4. CUDA Prefill/Decode Optimization (Measured on RTX 5090, 4-Layer `qwen4exp`)
-Replacing host `cudaMemcpy` split loops with fused kernels (`k_split_hc_lo_inject_silu`, `k_pack_gdn_ba`), adding on-GPU 31-step binary-search QSA top-K selection (`k_qsa_select_topk_blocks`, zero per-layer D2H sync), and adding `T_TILE = 8` quantized GEMM (`k_qmatvec_tiled<8>`):
-- `512 tok` prefill: `77.22 ms` (`6,630 tok/s`) → **`8.46 ms` (`60,504 tok/s`, 9.1× faster)**
-- `1024 tok` prefill: `141.04 ms` (`7,260 tok/s`) → **`17.56 ms` (`58,321 tok/s`, 8.0× faster)**
-- Decode: `620 tok/s` → **`777 tok/s` (+25%)**
+3. **GPU-Synced Warm Throughput (Reduced 4-Layer `F32` Model, Explicit `cuda_sync` / `llama_synchronize`):**
+   - `rust-cuda-native` (warm `128/512/1024 tok`, `gen=32`): prefill `68.1k / 70.8k / 69.3k tok/s` (`1.88 / 7.23 / 14.77 ms`), decode `833–838 tok/s` (`p50 ITL = 1.09–1.14 ms`), cold warmup `11.6 ms`.
+   - `llama.cpp-ref` (warm `128/512/1024 tok`, `gen=32`): prefill `6.2k / 42.8k / 131.5k tok/s` (`20.54 / 11.96 / 7.79 ms`), decode `1,662–1,753 tok/s` (`p50 ITL = 0.46 ms`), cold warmup `449.2 ms`.
 
-### 5. Minimalism Audit (`scripts/minimalism_audit.sh`)
-- Stripped CUDA-linked release binary: **`4.6 MiB`** (`4,764,064` bytes)
-- Dynamic runtime dependencies beyond libc/libstdc++: **`libcudart.so.13` only**
-- Total SLOC (Rust + CUDA + C++ ref bridge): **`11,909` lines**
-- Direct Cargo workspace dependencies: **`18`** (`115` transitive locked crates)
-- Model-facing tools in Freehand mode: **`1` (`bash`)**; external services required: **`0`**
+### C. Agent Isolation, Session Integrity & Minimalism Audit
+- **Kernel-enforced eval isolation (`sandbox_isolation.rs`):** Verified live under `QWEN4_SANDBOX=bwrap` that host filesystem read/write escapes, outbound network sockets, host env secret leaks, and detached `setsid` background daemons (escaping Bash process groups) are all blocked/reaped independently of Bash process-group management, while workspace writes and `$FREEHAND_TRANSCRIPT` edits succeed. `Conventional` `read_file`/`write_file` path and symlink escapes are explicitly rejected.
+- **Minimalism audit (`scripts/minimalism_audit.sh`):** Stripped CUDA release binary `4.6 MiB`, only non-system dynamic lib `libcudart.so.13`, `18` direct Cargo deps (`115` transitive), `1` exposed tool (`bash`) in Freehand mode, `0` external services.
+
+### D. Production 40-Layer `Qwen4-35B-A3B` Measurements
+- **Not yet measured.** Run `bash scripts/run_full_35b_eval.sh` once Shards 2 & 3 are available locally (see [LIMITATIONS.md](LIMITATIONS.md)).

@@ -16,6 +16,7 @@
 #include <random>
 #include <string>
 #include <thread>
+#include <unistd.h>
 #include <vector>
 
 using json = nlohmann::json;
@@ -182,10 +183,12 @@ static json reconcile_state(WorkerState & st, const std::vector<llama_token> & t
 
     size_t replayed = cur_len > restored_pos ? (cur_len - restored_pos) : 0;
     if (replayed > 0) {
+        llama_synchronize(st.ctx);
         auto tp0 = Clock::now();
         if (!decode_tokens(st, target, (int32_t)restored_pos, restored_pos)) {
             return json{{"error", "llama_decode failed during reconcile"}};
         }
+        llama_synchronize(st.ctx);
         replay_ms = ms_since(tp0);
         st.active_tokens = target;
     }
@@ -260,6 +263,16 @@ static llama_token sample_from_logits(
         if (r <= 0.0) return cand[i].second;
     }
     return cand[0].second;
+}
+
+static uint64_t query_rss_bytes() {
+    std::ifstream f("/proc/self/statm");
+    uint64_t size_pages = 0, rss_pages = 0;
+    if (f >> size_pages >> rss_pages) {
+        long ps = sysconf(_SC_PAGESIZE);
+        if (ps > 0) return rss_pages * (uint64_t)ps;
+    }
+    return 0;
 }
 
 static std::string token_to_piece(const llama_vocab * vocab, llama_token id) {
@@ -478,18 +491,23 @@ int main(int argc, char ** argv) {
             std::vector<double> itl_ms;
             double ttft_ms = 0.0;
             auto t_decode0 = Clock::now();
+            auto t_last_tok = Clock::now();
             std::string finish_reason = "length";
             size_t gen_count = 0;
+            size_t decode_steps_done = 0;
 
             for (int step = 0; step < max_tokens; ++step) {
-                auto t_step = Clock::now();
+                llama_synchronize(st.ctx);
                 const float * logits = llama_get_logits_ith(st.ctx, -1);
                 llama_token next = sample_from_logits(logits, st.n_vocab, temp, top_p, top_k, rng);
+                auto now = Clock::now();
                 if (step == 0) {
-                    ttft_ms = ms_since(t_turn0);
-                    t_decode0 = Clock::now();
+                    ttft_ms = std::chrono::duration<double, std::milli>(now - t_turn0).count();
+                    t_decode0 = now;
+                    t_last_tok = now;
                 } else {
-                    itl_ms.push_back(ms_since(t_step));
+                    itl_ms.push_back(std::chrono::duration<double, std::milli>(now - t_last_tok).count());
+                    t_last_tok = now;
                 }
 
                 if (llama_vocab_is_eog(st.vocab, next) || next == 248046 || next == 248044) {
@@ -515,16 +533,18 @@ int main(int argc, char ** argv) {
                     finish_reason = "error";
                     break;
                 }
+                llama_synchronize(st.ctx);
                 st.active_tokens.push_back(next);
+                decode_steps_done++;
                 if (st.active_tokens.size() + 2 >= st.n_ctx) {
                     finish_reason = "context_limit";
                     break;
                 }
             }
 
-            double decode_ms = gen_count > 1 ? ms_since(t_decode0) : 0.0;
+            double decode_ms = decode_steps_done > 0 ? ms_since(t_decode0) : 0.0;
             double prefill_tps = prefill_ms > 0.0 ? (replayed * 1000.0 / prefill_ms) : 0.0;
-            double decode_tps = decode_ms > 0.0 ? ((gen_count > 1 ? gen_count - 1 : gen_count) * 1000.0 / decode_ms) : 0.0;
+            double decode_tps = (decode_ms > 0.0 && decode_steps_done > 0) ? (decode_steps_done * 1000.0 / decode_ms) : 0.0;
 
             json metrics = {
                 {"backend", "llama.cpp-ref"},
@@ -544,7 +564,7 @@ int main(int argc, char ** argv) {
                 {"checkpoint_memory_bytes", st.ckpt_used_bytes},
                 {"vram_used_bytes", 0},
                 {"vram_total_bytes", 0},
-                {"ram_rss_bytes", 0},
+                {"ram_rss_bytes", query_rss_bytes()},
             };
 
             std::cout << json{

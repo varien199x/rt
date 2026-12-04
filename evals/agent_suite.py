@@ -329,6 +329,11 @@ def run_suite(args: argparse.Namespace) -> int:
     successes = 0
     attempts = 0
 
+    if not args.unsafe_no_sandbox:
+        if not shutil.which("bwrap"):
+            raise RuntimeError("bwrap is required for isolated agent evaluation (or pass --unsafe-no-sandbox)")
+    sandbox_mode = "none" if args.unsafe_no_sandbox else "bwrap"
+
     for trial in range(1, args.trials + 1):
         seed = args.seed + trial - 1
         for task in tasks:
@@ -357,8 +362,10 @@ def run_suite(args: argparse.Namespace) -> int:
                     "--task", task["prompt"],
                     "--json",
                 ]
+                env = os.environ.copy()
+                env["QWEN4_SANDBOX"] = sandbox_mode
                 t0 = time.monotonic()
-                proc = subprocess.run(cmd, capture_output=True, text=True, timeout=int(args.budget_s) + 60)
+                proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=int(args.budget_s) + 60)
                 wall_ms = (time.monotonic() - t0) * 1000.0
                 passed = False
                 try:
@@ -383,6 +390,7 @@ def run_suite(args: argparse.Namespace) -> int:
                 rec = {
                     "condition": args.condition,
                     "condition_cfg": cond,
+                    "sandbox": sandbox_mode,
                     "trial": trial,
                     "seed": seed,
                     "task_id": task["id"],
@@ -434,6 +442,7 @@ def main() -> int:
     ap.add_argument("--budget-s", type=float, default=180.0)
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--unsafe-no-sandbox", action="store_true", help="Disable bwrap namespace isolation (not recommended)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     return run_suite(args)

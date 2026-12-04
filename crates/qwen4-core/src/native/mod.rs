@@ -542,7 +542,8 @@ impl NativeCudaEngine {
                         q4_cuda_ple_dilated_conv_add(
                             ple_st.as_f32_ptr(),
                             self.scratch.ple_conv_in.as_f32_ptr(),
-                            ple_w.conv1d.f32_ptr(),
+                            ple_w.conv1d.ptr(),
+                            ple_w.conv1d.type_id(),
                             self.scratch.ple_gated.as_f32_ptr(),
                             self.scratch.res_hc.as_f32_ptr(),
                             hc_dim as i32,
@@ -1505,6 +1506,7 @@ impl InferenceEngine for NativeCudaEngine {
                     .map(|c| c.tokens.len())
                 {
                     // Restore matching bounded checkpoint + O(1) QSA KV truncate
+                    cuda_sync()?;
                     let tr0 = Instant::now();
                     let best = self
                         .checkpoints
@@ -1533,6 +1535,7 @@ impl InferenceEngine for NativeCudaEngine {
 
         let replayed = cur_len.saturating_sub(restored_pos);
         if replayed > 0 {
+            cuda_sync()?;
             let tp0 = Instant::now();
             self.prefill_range(tokens, restored_pos)?;
             cuda_sync()?;
@@ -1567,6 +1570,7 @@ impl InferenceEngine for NativeCudaEngine {
         let mut text = String::new();
         let mut itl_ms = Vec::new();
         let mut ttft_ms = 0.0;
+        let mut decode_steps_done = 0usize;
         let mut t_decode0 = Instant::now();
         let mut t_last_tok = Instant::now();
         let mut finish_reason = "length".to_string();
@@ -1577,6 +1581,7 @@ impl InferenceEngine for NativeCudaEngine {
                 finish_reason = "cancelled".to_string();
                 break;
             }
+            cuda_sync()?;
             let next_id = sample_token(&self.host_logits, sampling, &mut rng);
             let now = Instant::now();
             if step == 0 {
@@ -1611,10 +1616,12 @@ impl InferenceEngine for NativeCudaEngine {
                 }
             }
             self.forward_chunk(&[next_id], pos, &prev, true)?;
+            cuda_sync()?;
             self.state.active_tokens.push(next_id);
+            decode_steps_done += 1;
         }
 
-        let decode_ms = if gen_ids.len() > 1 {
+        let decode_ms = if decode_steps_done > 0 {
             t_decode0.elapsed().as_secs_f64() * 1000.0
         } else {
             0.0
@@ -1624,8 +1631,8 @@ impl InferenceEngine for NativeCudaEngine {
         } else {
             0.0
         };
-        let decode_tps = if decode_ms > 0.0 {
-            ((gen_ids.len().saturating_sub(1).max(1)) as f64) * 1000.0 / decode_ms
+        let decode_tps = if decode_ms > 0.0 && decode_steps_done > 0 {
+            (decode_steps_done as f64) * 1000.0 / decode_ms
         } else {
             0.0
         };

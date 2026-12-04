@@ -721,6 +721,18 @@ fn cmd_bench(
     let sampling = SamplingParams::greedy(gen_tokens);
     let mut rows = Vec::new();
 
+    // Explicit warm-up pass (16 tokens) so cold CUDA/cuBLAS/graph compilation does not bias prompt_lens[0]
+    let warmup_len = 16usize.min(engine.info().context_limit.saturating_sub(8));
+    let mut warmup_prompt = Vec::with_capacity(warmup_len);
+    while warmup_prompt.len() < warmup_len {
+        let take = (warmup_len - warmup_prompt.len()).min(base_toks.len());
+        warmup_prompt.extend_from_slice(&base_toks[..take]);
+    }
+    engine.reset_state()?;
+    let cold_t0 = Instant::now();
+    let cold_res = engine.generate(&warmup_prompt, &SamplingParams::greedy(4), &cancel, &mut |_, _| {})?;
+    let cold_warmup_ms = cold_t0.elapsed().as_secs_f64() * 1000.0;
+
     for &plen in prompt_lens {
         if plen + gen_tokens + 16 > engine.info().context_limit {
             continue;
@@ -734,6 +746,18 @@ fn cmd_bench(
         let t0 = Instant::now();
         let res = engine.generate(&prompt, &sampling, &cancel, &mut |_, _| {})?;
         let wall_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        let mut itl_sorted = res.metrics.inter_token_latencies_ms.clone();
+        itl_sorted.sort_by(|a, b| a.total_cmp(b));
+        let p50_itl_ms = if itl_sorted.is_empty() {
+            0.0
+        } else {
+            itl_sorted[itl_sorted.len() / 2]
+        };
+        let p95_itl_ms = if itl_sorted.is_empty() {
+            0.0
+        } else {
+            itl_sorted[((itl_sorted.len() as f64 * 0.95) as usize).min(itl_sorted.len() - 1)]
+        };
         rows.push(json!({
             "prompt_len": plen,
             "gen_tokens": res.metrics.generated_tokens,
@@ -742,15 +766,25 @@ fn cmd_bench(
             "prefill_tok_per_s": res.metrics.prefill_tok_per_s,
             "decode_ms": res.metrics.decode_ms,
             "decode_tok_per_s": res.metrics.decode_tok_per_s,
+            "p50_itl_ms": p50_itl_ms,
+            "p95_itl_ms": p95_itl_ms,
             "wall_ms": wall_ms,
             "vram_used_bytes": res.metrics.vram_used_bytes,
+            "ram_rss_bytes": res.metrics.ram_rss_bytes,
         }));
     }
 
     let report = json!({
         "backend": engine.info().backend.label(),
         "gpu": engine.info().gpu_name,
+        "gpu_synced": true,
         "load_time_ms": engine.info().load_time_ms,
+        "cold_warmup": {
+            "prompt_len": warmup_len,
+            "gen_tokens": cold_res.metrics.generated_tokens,
+            "wall_ms": cold_warmup_ms,
+            "ttft_ms": cold_res.metrics.ttft_ms,
+        },
         "runs": rows,
     });
     if as_json {
@@ -784,7 +818,10 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
             let cases = build_context_edit_cases();
 
             for (name, history_before, history_after) in cases {
-                let toks_before = tokenizer.encode_chat(&history_before, &[], ReasoningEffort::Off, true, true)?;
+                // Prior state represents the completed conversation BEFORE the edit/append
+                // (add_generation_prompt = false), so pure appends hit OrdinaryPrefix directly
+                // without an artificial dangling generation-prompt mismatch!
+                let toks_before = tokenizer.encode_chat(&history_before, &[], ReasoningEffort::Off, true, false)?;
                 let toks_after = tokenizer.encode_chat(&history_after, &[], ReasoningEffort::Off, true, true)?;
 
                 // 1. Fresh prefill oracle

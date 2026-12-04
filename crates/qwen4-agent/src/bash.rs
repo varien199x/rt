@@ -68,21 +68,73 @@ pub fn run_bash(
     cancel: &Arc<AtomicBool>,
 ) -> Result<BashResult> {
     std::fs::create_dir_all(workdir)?;
+    std::fs::create_dir_all(session_dir)?;
     let default_timeout = 120u64;
     let mut timeout_s = req.timeout_s.unwrap_or(default_timeout).clamp(1, 86_400);
     if let Some(rem) = remaining_budget_s {
         timeout_s = timeout_s.min(rem.max(1));
     }
 
-    let mut cmd = Command::new("bash");
-    cmd.arg("-lc")
+    let sandbox_mode = std::env::var("QWEN4_SANDBOX").unwrap_or_default();
+    let mut cmd = if sandbox_mode == "bwrap" {
+        let ws_canon = std::fs::canonicalize(workdir).unwrap_or_else(|_| workdir.to_path_buf());
+        let sess_canon = std::fs::canonicalize(session_dir).unwrap_or_else(|_| session_dir.to_path_buf());
+        let tr_canon = sess_canon.join(
+            transcript_path
+                .file_name()
+                .unwrap_or_else(|| std::ffi::OsStr::new("transcript.json")),
+        );
+        let mut c = Command::new("bwrap");
+        c.args([
+            "--unshare-all",
+            "--die-with-parent",
+            "--proc", "/proc",
+            "--dev", "/dev",
+            "--tmpfs", "/tmp",
+            "--ro-bind", "/usr", "/usr",
+            "--symlink", "usr/bin", "/bin",
+            "--symlink", "usr/sbin", "/sbin",
+            "--symlink", "usr/lib", "/lib",
+            "--symlink", "usr/lib64", "/lib64",
+            "--ro-bind-try", "/etc/ld.so.cache", "/etc/ld.so.cache",
+            "--ro-bind-try", "/etc/alternatives", "/etc/alternatives",
+            "--ro-bind-try", "/etc/passwd", "/etc/passwd",
+            "--ro-bind-try", "/etc/group", "/etc/group",
+            "--bind",
+        ])
+        .arg(&ws_canon)
+        .arg(&ws_canon)
+        .arg("--bind")
+        .arg(&sess_canon)
+        .arg(&sess_canon)
+        .arg("--chdir")
+        .arg(&ws_canon)
+        .arg("--clearenv")
+        .args(["--setenv", "PATH", "/usr/bin:/bin"])
+        .arg("--setenv").arg("HOME").arg(&ws_canon)
+        .args(["--setenv", "TMPDIR", "/tmp"])
+        .arg("--setenv").arg("FREEHAND_SESSION").arg(&sess_canon)
+        .arg("--setenv").arg("FREEHAND_TRANSCRIPT").arg(&tr_canon)
+        .args(["--", "bash", "-lc"])
         .arg(&req.command)
-        .current_dir(workdir)
-        .env("FREEHAND_SESSION", session_dir)
-        .env("FREEHAND_TRANSCRIPT", transcript_path)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+        c
+    } else if !sandbox_mode.is_empty() && sandbox_mode != "none" {
+        anyhow::bail!("unsupported QWEN4_SANDBOX mode '{sandbox_mode}' (expected 'bwrap' or 'none')");
+    } else {
+        let mut c = Command::new("bash");
+        c.arg("-lc")
+            .arg(&req.command)
+            .current_dir(workdir)
+            .env("FREEHAND_SESSION", session_dir)
+            .env("FREEHAND_TRANSCRIPT", transcript_path)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        c
+    };
 
     #[cfg(unix)]
     unsafe {

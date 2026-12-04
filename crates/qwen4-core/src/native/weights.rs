@@ -14,6 +14,22 @@ impl GpuTensor {
             .tensors
             .get(name)
             .with_context(|| format!("missing required Qwen4 tensor: {name}"))?;
+        match info.ggml_type {
+            GgmlType::F32
+            | GgmlType::F16
+            | GgmlType::BF16
+            | GgmlType::Q4_0
+            | GgmlType::Q5_0
+            | GgmlType::Q8_0
+            | GgmlType::Q4K
+            | GgmlType::Q5K
+            | GgmlType::Q6K => {}
+            other => bail!(
+                "unsupported GPU weight quantization {:?} for tensor '{}' (no silent fallback)",
+                other,
+                name
+            ),
+        }
         let bytes = gguf.tensor_bytes(name)?;
         let buf = GpuBuf::from_bytes(bytes)?;
         Ok(Self {

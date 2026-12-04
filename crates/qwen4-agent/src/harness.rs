@@ -339,10 +339,12 @@ pub fn run_agent_task(
             prompt_tokens: prompt_tokens.len(),
         });
 
-        // Save boundary checkpoint after completed messages (before generation prompt) so future
-        // appends, tail removals, or reasoning-effort switches reuse the entire completed prefix.
+        // Save boundary checkpoint only when CheckpointAware policy is active so OrdinaryPrefix
+        // (Condition D) incurs zero checkpointing overhead.
+        let use_checkpoints = cfg.checkpoint_every_turn
+            && engine.info().cache_policy == qwen4_core::engine::CachePolicy::CheckpointAware;
         let mut boundary_rec: Option<qwen4_core::engine::ReconcileReport> = None;
-        if cfg.checkpoint_every_turn {
+        if use_checkpoints {
             let boundary_toks = tokenizer.encode_chat(
                 session.messages(),
                 &tools,
@@ -447,8 +449,8 @@ pub fn run_agent_task(
             parsed.tool_calls.clone(),
         ))?;
 
-        // Save natural boundary checkpoint after assistant generation
-        if cfg.checkpoint_every_turn {
+        // Save natural boundary checkpoint after assistant generation (CheckpointAware only)
+        if use_checkpoints {
             let _ = engine.save_checkpoint(&format!("turn_{turn}_assistant"));
         }
 
@@ -563,8 +565,8 @@ pub fn run_agent_task(
             session.push_message(ChatMessage::tool(tool_payload, tc.id.clone()))?;
         }
 
-        // Save natural boundary checkpoint after tool results are appended
-        if cfg.checkpoint_every_turn {
+        // Save natural boundary checkpoint after tool results are appended (CheckpointAware only)
+        if use_checkpoints {
             let next_toks = tokenizer.encode_chat(
                 session.messages(),
                 &tools,
@@ -679,12 +681,13 @@ fn execute_tool_call(
             let start = tc.arguments.get("start_line").and_then(Value::as_u64).unwrap_or(1) as usize;
             let end = tc.arguments.get("end_line").and_then(Value::as_u64).map(|v| v as usize);
             let t0 = Instant::now();
-            let target = workspace_dir.join(rel);
             observer(AgentEvent::ToolStart {
                 name: "read_file".into(),
                 command: rel.to_string(),
             });
-            let res = match std::fs::read_to_string(&target) {
+            let res = match resolve_workspace_path(workspace_dir, rel, false)
+                .and_then(|target| std::fs::read_to_string(&target).map_err(anyhow::Error::from))
+            {
                 Ok(content) => {
                     let lines: Vec<&str> = content.lines().collect();
                     let s = start.saturating_sub(1).min(lines.len());
@@ -722,12 +725,12 @@ fn execute_tool_call(
             let rel = tc.arguments.get("path").and_then(Value::as_str).unwrap_or("");
             let content = tc.arguments.get("content").and_then(Value::as_str).unwrap_or("");
             let t0 = Instant::now();
-            let target = workspace_dir.join(rel);
             observer(AgentEvent::ToolStart {
                 name: "write_file".into(),
                 command: rel.to_string(),
             });
             let res = (|| -> Result<BashResult> {
+                let target = resolve_workspace_path(workspace_dir, rel, true)?;
                 if let Some(p) = target.parent() {
                     std::fs::create_dir_all(p)?;
                 }
@@ -791,6 +794,44 @@ fn execute_tool_call(
         }
         (_, unknown) => bail!("unsupported tool '{unknown}' for harness {:?}", harness),
     }
+}
+
+fn resolve_workspace_path(workspace_dir: &Path, rel: &str, allow_missing: bool) -> Result<std::path::PathBuf> {
+    use std::path::Component;
+    let p = Path::new(rel);
+    if p.is_absolute() {
+        anyhow::bail!("path escapes workspace: absolute path '{rel}' is forbidden");
+    }
+    for comp in p.components() {
+        if matches!(comp, Component::ParentDir | Component::RootDir | Component::Prefix(_)) {
+            anyhow::bail!("path escapes workspace: '{rel}'");
+        }
+    }
+    let ws_canon = std::fs::canonicalize(workspace_dir)?;
+    let candidate = ws_canon.join(p);
+    if candidate.exists() {
+        let resolved = std::fs::canonicalize(&candidate)?;
+        if !resolved.starts_with(&ws_canon) {
+            anyhow::bail!("symlink escapes workspace: '{rel}'");
+        }
+        return Ok(resolved);
+    }
+    if !allow_missing {
+        anyhow::bail!("file not found in workspace: '{rel}'");
+    }
+    // Ensure nearest existing ancestor stays inside workspace
+    let mut anc = candidate.parent();
+    while let Some(a) = anc {
+        if a.exists() {
+            let resolved = std::fs::canonicalize(a)?;
+            if !resolved.starts_with(&ws_canon) {
+                anyhow::bail!("parent symlink escapes workspace: '{rel}'");
+            }
+            break;
+        }
+        anc = a.parent();
+    }
+    Ok(candidate)
 }
 
 fn shell_escape(s: &str) -> String {

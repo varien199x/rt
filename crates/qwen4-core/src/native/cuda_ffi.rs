@@ -84,7 +84,8 @@ unsafe extern "C" {
     pub fn q4_cuda_ple_dilated_conv_add(
         state: *mut f32,
         x: *const f32,
-        w: *const f32,
+        w: *const c_void,
+        w_type: i32,
         gated: *const f32,
         res_hc: *mut f32,
         channels: i32,
