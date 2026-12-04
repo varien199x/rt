@@ -1,0 +1,9 @@
+/target/
+*.gguf
+*.bin
+*.incomplete
+__pycache__/
+*.pyc
+/results/
+/session/
+.DS_Store

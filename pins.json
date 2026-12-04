@@ -1,0 +1,39 @@
+{
+  "qwen4_model": {
+    "repo": "Qwen/Qwen4-35B-A3B",
+    "revision": "849378c8db0d4537b7c6731738147378729d8920",
+    "model_type": "qwen4_moe",
+    "total_params": 56823261843
+  },
+  "qwen4_gguf": {
+    "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+    "quant": "Q4_K_M",
+    "shards": [
+      {
+        "path": "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+        "size": 10948032,
+        "sha256": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+      },
+      {
+        "path": "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+        "size": 27989660224,
+        "sha256": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+      },
+      {
+        "path": "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+        "size": 4897230240,
+        "sha256": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+      }
+    ]
+  },
+  "freehand": {
+    "repo": "microsoft/FreeHand",
+    "commit": "a60d2bf0c0f1d26d81b2767942be0ee86b394fa9",
+    "paper": "https://arxiv.org/html/2612.02442v1"
+  },
+  "llama_cpp": {
+    "repo": "ggml-org/llama.cpp",
+    "commit": "e86f02bcd58974baba75cc1f404486c0c7c7a111",
+    "qwen4_pr": "https://github.com/ggml-org/llama.cpp/pull/33626"
+  }
+}

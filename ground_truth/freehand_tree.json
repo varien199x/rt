@@ -1,0 +1,2564 @@
+{
+  "sha": "a60d2bf0c0f1d26d81b2767942be0ee86b394fa9",
+  "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/a60d2bf0c0f1d26d81b2767942be0ee86b394fa9",
+  "tree": [
+    {
+      "path": ".github",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "6868f1d139f0e19eb33ec1f91455291d6d59fdd4",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/6868f1d139f0e19eb33ec1f91455291d6d59fdd4"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d8764d54cf3d8f7b8d1f6684a4e484a5fc3929a4",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/d8764d54cf3d8f7b8d1f6684a4e484a5fc3929a4"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1611a2806d59d2a94e49afe7ca3f67a0c9c949a4",
+      "size": 1259,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1611a2806d59d2a94e49afe7ca3f67a0c9c949a4"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d3703f9f74d3d12db0d9e291636e3ddceac4385e",
+      "size": 173,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d3703f9f74d3d12db0d9e291636e3ddceac4385e"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "62fbd7f552e1491741b409a8f128fd2fba11f972",
+      "size": 978,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/62fbd7f552e1491741b409a8f128fd2fba11f972"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/question.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "718d30ad266d920d568b619a137a2df30dfe3e38",
+      "size": 801,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/718d30ad266d920d568b619a137a2df30dfe3e38"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c30435b67aac61f8277ccff29642e54fb9b53c2b",
+      "size": 552,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c30435b67aac61f8277ccff29642e54fb9b53c2b"
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8153489ce34537492e7b3800f4e2970bd0d35ce1",
+      "size": 280,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8153489ce34537492e7b3800f4e2970bd0d35ce1"
+    },
+    {
+      "path": ".github/scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "0e6eaea25b6877d27488611815ff8d9d7b7c12b1",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/0e6eaea25b6877d27488611815ff8d9d7b7c12b1"
+    },
+    {
+      "path": ".github/scripts/ci.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1fc8ee087ed4327a0c0ec64e99995c5c15c6598",
+      "size": 4851,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c1fc8ee087ed4327a0c0ec64e99995c5c15c6598"
+    },
+    {
+      "path": ".github/workflows",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "489764fa41626827f453a535edb6716ce224475a",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/489764fa41626827f453a535edb6716ce224475a"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "30f69509b2e515aa9659d6528b750280125f6c60",
+      "size": 7551,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/30f69509b2e515aa9659d6528b750280125f6c60"
+    },
+    {
+      "path": ".github/workflows/desktop-release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "996d5fa83bd54696f7da79eac5b35c992cddeb00",
+      "size": 6420,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/996d5fa83bd54696f7da79eac5b35c992cddeb00"
+    },
+    {
+      "path": ".github/workflows/nightly-live.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2dd7f4c405a779d1564bf4956c1c92f28f4f2cc2",
+      "size": 1626,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2dd7f4c405a779d1564bf4956c1c92f28f4f2cc2"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87aa950daf2f985084bc00f893fae9ae91184485",
+      "size": 981,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/87aa950daf2f985084bc00f893fae9ae91184485"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "459835c4de1519b61272672972c7fc1df531f27e",
+      "size": 241,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/459835c4de1519b61272672972c7fc1df531f27e"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "04251e173a8d978b624e53a2eeff684de0a1dcdf",
+      "size": 2549,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/04251e173a8d978b624e53a2eeff684de0a1dcdf"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c4f89d58eadc0a6caa03d7ab5ac3d89c6ecd12c",
+      "size": 11170,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1c4f89d58eadc0a6caa03d7ab5ac3d89c6ecd12c"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "686e5e7a090b52f0db9acbe001915d0b9b06b06c",
+      "size": 558,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/686e5e7a090b52f0db9acbe001915d0b9b06b06c"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33c1b1e2c9f43122db7e9fbf631407fe73e7e32a",
+      "size": 4193,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/33c1b1e2c9f43122db7e9fbf631407fe73e7e32a"
+    },
+    {
+      "path": "LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "22aed37e650bbf933b6983cda9c2c5db65dcdd04",
+      "size": 1074,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/22aed37e650bbf933b6983cda9c2c5db65dcdd04"
+    },
+    {
+      "path": "README.es.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0dcf0f151d3bbf4c64dbf78329afec8e0a2002cb",
+      "size": 18520,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0dcf0f151d3bbf4c64dbf78329afec8e0a2002cb"
+    },
+    {
+      "path": "README.fr.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a031bf19bd41e9ea8956a5148d1c00c8bf66990e",
+      "size": 18790,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a031bf19bd41e9ea8956a5148d1c00c8bf66990e"
+    },
+    {
+      "path": "README.ja.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a24d6e9d274095e0bb4c9bf818abd784c067ba70",
+      "size": 21359,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a24d6e9d274095e0bb4c9bf818abd784c067ba70"
+    },
+    {
+      "path": "README.ko.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "912c863e9812f7aba3b01c22df6804cb56e1bb58",
+      "size": 19351,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/912c863e9812f7aba3b01c22df6804cb56e1bb58"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fa28fcd8b56964692a3f8f8fc63c435caad2c513",
+      "size": 16170,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/fa28fcd8b56964692a3f8f8fc63c435caad2c513"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e87d40e7b7bf5db4f8bd7527b7e967706c831c83",
+      "size": 15710,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e87d40e7b7bf5db4f8bd7527b7e967706c831c83"
+    },
+    {
+      "path": "SECURITY.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "794b347ada040ae1a6d57b9c01858aea760a1546",
+      "size": 1623,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/794b347ada040ae1a6d57b9c01858aea760a1546"
+    },
+    {
+      "path": "SUPPORT.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3dda87483fd8eabbe69b22599d377a6489eb2a19",
+      "size": 555,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3dda87483fd8eabbe69b22599d377a6489eb2a19"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63a36ab6e9a9bb8cf88ae99e5b8ca4b138a82e15",
+      "size": 8837,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/63a36ab6e9a9bb8cf88ae99e5b8ca4b138a82e15"
+    },
+    {
+      "path": "desktop",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ba381bd87c63d8531ff6900ad1c123d294656dab",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/ba381bd87c63d8531ff6900ad1c123d294656dab"
+    },
+    {
+      "path": "desktop/README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c33522a7ee577b26ae84b95dc5e46ab9ed3ea7ea",
+      "size": 12676,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c33522a7ee577b26ae84b95dc5e46ab9ed3ea7ea"
+    },
+    {
+      "path": "desktop/build",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "381127ae3c27a250ec59f850cab1e2a20e501012",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/381127ae3c27a250ec59f850cab1e2a20e501012"
+    },
+    {
+      "path": "desktop/build/entitlements.mac.plist",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4a04a2af053f4f04fa2f6d09ad138dd7c4e9d50",
+      "size": 238,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c4a04a2af053f4f04fa2f6d09ad138dd7c4e9d50"
+    },
+    {
+      "path": "desktop/build/icon-mac.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2d2bb24bc34538ad0d6111d5c37e170e69bc47b",
+      "size": 443635,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f2d2bb24bc34538ad0d6111d5c37e170e69bc47b"
+    },
+    {
+      "path": "desktop/build/icon.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9f449103b4d3151bfed77e574d5cd57dd8fb00d",
+      "size": 522426,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f9f449103b4d3151bfed77e574d5cd57dd8fb00d"
+    },
+    {
+      "path": "desktop/build/icons.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6331cb87ca82269af64dc4c1dddf79d0c4f07ccb",
+      "size": 360,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6331cb87ca82269af64dc4c1dddf79d0c4f07ccb"
+    },
+    {
+      "path": "desktop/bundle_entry.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a7c4d2e4764ad73813e91b288826bbb98e7aaa9",
+      "size": 607,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8a7c4d2e4764ad73813e91b288826bbb98e7aaa9"
+    },
+    {
+      "path": "desktop/development.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "66686db5d3f7d948891b191dafa159bdce0cb2ac",
+      "size": 2617,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/66686db5d3f7d948891b191dafa159bdce0cb2ac"
+    },
+    {
+      "path": "desktop/main.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be5b3ff89c20c1aeecfa65b0384d351423f13a7f",
+      "size": 24795,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/be5b3ff89c20c1aeecfa65b0384d351423f13a7f"
+    },
+    {
+      "path": "desktop/notice-preload.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2192725a606f745b3069f61ae49ff4322e195b4",
+      "size": 633,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f2192725a606f745b3069f61ae49ff4322e195b4"
+    },
+    {
+      "path": "desktop/notice-sound.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16503bb5cbb8a7a57a6739bef422b894698adb90",
+      "size": 4142,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/16503bb5cbb8a7a57a6739bef422b894698adb90"
+    },
+    {
+      "path": "desktop/notice.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b1d61ec1a5036d9d20ec043a786f302498b4a775",
+      "size": 9252,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b1d61ec1a5036d9d20ec043a786f302498b4a775"
+    },
+    {
+      "path": "desktop/notice.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9bcad1874c9a21c095c0e8a655121a66f08c666f",
+      "size": 4309,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9bcad1874c9a21c095c0e8a655121a66f08c666f"
+    },
+    {
+      "path": "desktop/package-lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbd917df09e1a30e5f1903d0c5eb02275be74d44",
+      "size": 126073,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cbd917df09e1a30e5f1903d0c5eb02275be74d44"
+    },
+    {
+      "path": "desktop/package.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83335fb45bf6ec23e0b7a8ac6fea4d59870537e0",
+      "size": 2288,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/83335fb45bf6ec23e0b7a8ac6fea4d59870537e0"
+    },
+    {
+      "path": "desktop/preload.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3da6e557fb2f6bad9b7f6728f13be36fe00bd60c",
+      "size": 1907,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3da6e557fb2f6bad9b7f6728f13be36fe00bd60c"
+    },
+    {
+      "path": "desktop/recovery.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f643af3cf2adf8a3f596ee8cbf5767d47dfb7a6",
+      "size": 1656,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7f643af3cf2adf8a3f596ee8cbf5767d47dfb7a6"
+    },
+    {
+      "path": "desktop/scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "50fa88003f5c31725557b2c692ff3cb5cf012591",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/50fa88003f5c31725557b2c692ff3cb5cf012591"
+    },
+    {
+      "path": "desktop/scripts/bundle-cli.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "4a2a0d3b655f2cb59c6d7d22ed56bc3f7a2c604d",
+      "size": 609,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4a2a0d3b655f2cb59c6d7d22ed56bc3f7a2c604d"
+    },
+    {
+      "path": "desktop/scripts/dev-app.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e18ccf8bbf4151afb7dc6a1b204518e8fa00de8",
+      "size": 567,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7e18ccf8bbf4151afb7dc6a1b204518e8fa00de8"
+    },
+    {
+      "path": "desktop/scripts/release-updates.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d64f3fcb4e7f8618840e89e7646affe262d0c1d",
+      "size": 7804,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0d64f3fcb4e7f8618840e89e7646affe262d0c1d"
+    },
+    {
+      "path": "desktop/scripts/render-icons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5927988ca030bfa11329d3a3d72fae5f66dedadb",
+      "size": 1689,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5927988ca030bfa11329d3a3d72fae5f66dedadb"
+    },
+    {
+      "path": "desktop/updates.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f04e36603b40d889fa2aa1c18c20ae13f57c9f0",
+      "size": 9656,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9f04e36603b40d889fa2aa1c18c20ae13f57c9f0"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "4ad324f3ed6770a143979352459953d7714cb568",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/4ad324f3ed6770a143979352459953d7714cb568"
+    },
+    {
+      "path": "docs/assets",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "3a3846c516ff0f2b9c47154b14cce42bab4e2c3e",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/3a3846c516ff0f2b9c47154b14cce42bab4e2c3e"
+    },
+    {
+      "path": "docs/assets/desktop-demo.webp",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cb6dd5af97d92190882c452c3f9f4ffee85045c",
+      "size": 7302856,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4cb6dd5af97d92190882c452c3f9f4ffee85045c"
+    },
+    {
+      "path": "docs/assets/harness-overview.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c1b1bad976013d568d1a7945f318b11ea7644094",
+      "size": 360840,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c1b1bad976013d568d1a7945f318b11ea7644094"
+    },
+    {
+      "path": "docs/assets/hf-daily-1-dark.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "52ddbcda7385fbd606b0b297b21f8091f25546a7",
+      "size": 20975,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/52ddbcda7385fbd606b0b297b21f8091f25546a7"
+    },
+    {
+      "path": "docs/assets/hf-daily-1-light.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b09383bd7c22f47f79912ec2207f948ada370c8b",
+      "size": 20975,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b09383bd7c22f47f79912ec2207f948ada370c8b"
+    },
+    {
+      "path": "docs/assets/hf-trending-2-dark.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a08c3968152966d82c1717973e81620d1b0924ab",
+      "size": 20910,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a08c3968152966d82c1717973e81620d1b0924ab"
+    },
+    {
+      "path": "docs/assets/hf-trending-2-light.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c6fe4fc5d24d123e164d91ef8630d15c7d91666f",
+      "size": 20910,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c6fe4fc5d24d123e164d91ef8630d15c7d91666f"
+    },
+    {
+      "path": "docs/assets/readme-header-benchmarks.png",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9109c0d83c8694cfd0ec679b59475cf7b129c743",
+      "size": 379951,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9109c0d83c8694cfd0ec679b59475cf7b129c743"
+    },
+    {
+      "path": "docs/assets/readme-header-dark.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b206ab99f092970f615ea9122cf609a982f18523",
+      "size": 47013,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b206ab99f092970f615ea9122cf609a982f18523"
+    },
+    {
+      "path": "docs/assets/readme-header-light.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "265be7d74c198fedadc861edb349aad394356611",
+      "size": 47013,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/265be7d74c198fedadc861edb349aad394356611"
+    },
+    {
+      "path": "docs/assets/src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "24fda6169d441ab39445bcdc5426fa16500b9283",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/24fda6169d441ab39445bcdc5426fa16500b9283"
+    },
+    {
+      "path": "docs/assets/src/logos",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "306056810ccca0f40a35f57652cb90733df4f229",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/306056810ccca0f40a35f57652cb90733df4f229"
+    },
+    {
+      "path": "docs/assets/src/logos/anthropic.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ff29f0c6675a25bde7cc87bd6bca234934ba574",
+      "size": 291,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4ff29f0c6675a25bde7cc87bd6bca234934ba574"
+    },
+    {
+      "path": "docs/assets/src/logos/deepseek.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8dee8c332c7252186d710269a93a8afefdc91ca2",
+      "size": 2107,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8dee8c332c7252186d710269a93a8afefdc91ca2"
+    },
+    {
+      "path": "docs/assets/src/logos/openai.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "250264655238f06146f122681979de96b52fa8bd",
+      "size": 1610,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/250264655238f06146f122681979de96b52fa8bd"
+    },
+    {
+      "path": "docs/assets/src/logos/opencode.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "413e58356b2da199c29e5f4069bb1a22dde26adf",
+      "size": 158,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/413e58356b2da199c29e5f4069bb1a22dde26adf"
+    },
+    {
+      "path": "docs/assets/src/logos/pi.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea639a35947422c8637178863adcc41309e586da",
+      "size": 236,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ea639a35947422c8637178863adcc41309e586da"
+    },
+    {
+      "path": "docs/assets/src/readme-header-benchmarks.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8ad82955000f629011ab43467a694e1a6f01b36f",
+      "size": 4627,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8ad82955000f629011ab43467a694e1a6f01b36f"
+    },
+    {
+      "path": "docs/assets/src/render-readme-header-benchmarks.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "fed9738b5132d8a3b6081bef48fd34feb6da15fc",
+      "size": 469,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/fed9738b5132d8a3b6081bef48fd34feb6da15fc"
+    },
+    {
+      "path": "docs/benchmarks.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8e0322889b5757553599c82fc69c8a9891d35d61",
+      "size": 1141,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8e0322889b5757553599c82fc69c8a9891d35d61"
+    },
+    {
+      "path": "docs/ci.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "561198171efe0363a87de1f1ba3d7319e17b6f02",
+      "size": 5364,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/561198171efe0363a87de1f1ba3d7319e17b6f02"
+    },
+    {
+      "path": "docs/config.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "727f8e4a1bf9e9567c5743cc71e1a3399f15b58b",
+      "size": 27480,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/727f8e4a1bf9e9567c5743cc71e1a3399f15b58b"
+    },
+    {
+      "path": "docs/container.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6dcc528501ca60130e78b532f96fd852ac35592e",
+      "size": 4278,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6dcc528501ca60130e78b532f96fd852ac35592e"
+    },
+    {
+      "path": "docs/copilot.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "587e1672279df017c2098d6094f8a7e90d737c90",
+      "size": 6675,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/587e1672279df017c2098d6094f8a7e90d737c90"
+    },
+    {
+      "path": "docs/gateway.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "47203df83a7c397e5d0cb806caf0b32fac212982",
+      "size": 1397,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/47203df83a7c397e5d0cb806caf0b32fac212982"
+    },
+    {
+      "path": "docs/releases",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "126f2f9aeeb689997355780b353a7317b38b9fc7",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/126f2f9aeeb689997355780b353a7317b38b9fc7"
+    },
+    {
+      "path": "docs/releases/0.1.2.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "689bff1515e9efc43034f85237c620b946937d12",
+      "size": 5522,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/689bff1515e9efc43034f85237c620b946937d12"
+    },
+    {
+      "path": "docs/releasing.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9624d308eeed510d21ec44294298212646378df9",
+      "size": 8979,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9624d308eeed510d21ec44294298212646378df9"
+    },
+    {
+      "path": "docs/security.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f0f32d5c9c1bbf3a100486af36e470a4aea57c73",
+      "size": 3670,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f0f32d5c9c1bbf3a100486af36e470a4aea57c73"
+    },
+    {
+      "path": "docs/usage.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "daec445731d7577822c6de930106753ca860a6f1",
+      "size": 27173,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/daec445731d7577822c6de930106753ca860a6f1"
+    },
+    {
+      "path": "docs/web-ui.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "77b5676de18db8e052787f2e6198b0248b2b7b1b",
+      "size": 15031,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/77b5676de18db8e052787f2e6198b0248b2b7b1b"
+    },
+    {
+      "path": "docs/workbench.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e04f1ae6a028e48d7632e5d00b0a06571380e458",
+      "size": 9635,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e04f1ae6a028e48d7632e5d00b0a06571380e458"
+    },
+    {
+      "path": "install.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "e357d97f87824414f4e17e841463ff8cc7e8b447",
+      "size": 1970,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e357d97f87824414f4e17e841463ff8cc7e8b447"
+    },
+    {
+      "path": "pyproject.toml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e56fef4a891a6c5dadd9d8faba58e02decbd0f68",
+      "size": 2000,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e56fef4a891a6c5dadd9d8faba58e02decbd0f68"
+    },
+    {
+      "path": "scripts",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "f8368cf4d4e45b2dd0e161796a23d61f67f802a1",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/f8368cf4d4e45b2dd0e161796a23d61f67f802a1"
+    },
+    {
+      "path": "scripts/file-icons.mjs",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f09cd957b98276863a1368c8ff4ae98288ef2b57",
+      "size": 5688,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f09cd957b98276863a1368c8ff4ae98288ef2b57"
+    },
+    {
+      "path": "scripts/model-icons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f00e5e13f8e5616d346037e0bec14396f49c9c56",
+      "size": 3245,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f00e5e13f8e5616d346037e0bec14396f49c9c56"
+    },
+    {
+      "path": "scripts/model-metadata.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "05180d8a30162745b9caaf106a6b36179880d9f1",
+      "size": 1714,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/05180d8a30162745b9caaf106a6b36179880d9f1"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "30d58f6f47ae674ec48efe8b4abb7e88b636037e",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/30d58f6f47ae674ec48efe8b4abb7e88b636037e"
+    },
+    {
+      "path": "src/freehand",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "ad849f09ffa02f1c8d43dc9e0c0f71d809357aee",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/ad849f09ffa02f1c8d43dc9e0c0f71d809357aee"
+    },
+    {
+      "path": "src/freehand/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f851c6fc4d5337e92e964aaa001fd44a4ad52cf1",
+      "size": 96,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f851c6fc4d5337e92e964aaa001fd44a4ad52cf1"
+    },
+    {
+      "path": "src/freehand/__main__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9412dd3faa66b94e1397f5f272cb44b98ec21d9e",
+      "size": 60,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9412dd3faa66b94e1397f5f272cb44b98ec21d9e"
+    },
+    {
+      "path": "src/freehand/brand.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6f9c6ab093fcce18835799940660ff8b0e9b6710",
+      "size": 2561,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6f9c6ab093fcce18835799940660ff8b0e9b6710"
+    },
+    {
+      "path": "src/freehand/cli.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99e1c4a072957ba75c0116ca91ed96c50ef6afed",
+      "size": 64953,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/99e1c4a072957ba75c0116ca91ed96c50ef6afed"
+    },
+    {
+      "path": "src/freehand/connections.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6fb459957135a62220e055596a5eda9dd3863f4a",
+      "size": 15051,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6fb459957135a62220e055596a5eda9dd3863f4a"
+    },
+    {
+      "path": "src/freehand/control.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "adb9f44d51ad97b072543501b5a3a0cbaa50c41c",
+      "size": 60030,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/adb9f44d51ad97b072543501b5a3a0cbaa50c41c"
+    },
+    {
+      "path": "src/freehand/copilot_bridge.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fdc1912c98b8c3f51a7b3806b1df9e32366da31f",
+      "size": 15393,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/fdc1912c98b8c3f51a7b3806b1df9e32366da31f"
+    },
+    {
+      "path": "src/freehand/daemon.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00340711319e1787f7218305c0fd11d2e46b87aa",
+      "size": 7535,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/00340711319e1787f7218305c0fd11d2e46b87aa"
+    },
+    {
+      "path": "src/freehand/export.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e2d0ebb831aed448cdbdf35147cea2065675196",
+      "size": 20196,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0e2d0ebb831aed448cdbdf35147cea2065675196"
+    },
+    {
+      "path": "src/freehand/gitflow.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a7da483718310dd80e3ebaf4c1aafe3fcb4a60df",
+      "size": 11437,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a7da483718310dd80e3ebaf4c1aafe3fcb4a60df"
+    },
+    {
+      "path": "src/freehand/hooks.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8ab4f0b558445e6ac50eaa5bcddc4289efd7a84",
+      "size": 3897,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f8ab4f0b558445e6ac50eaa5bcddc4289efd7a84"
+    },
+    {
+      "path": "src/freehand/html_preview.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07915c0988376d8f849b15b5098e014fdae2c447",
+      "size": 5357,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/07915c0988376d8f849b15b5098e014fdae2c447"
+    },
+    {
+      "path": "src/freehand/inputs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c79d28b89db86251d7335f8c79e6ab6674dd54ee",
+      "size": 13709,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c79d28b89db86251d7335f8c79e6ab6674dd54ee"
+    },
+    {
+      "path": "src/freehand/integrations",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "5176af55e24f29288776c0216e5967a7686efec3",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/5176af55e24f29288776c0216e5967a7686efec3"
+    },
+    {
+      "path": "src/freehand/integrations/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "277cbc08b2286e0f046b543e1f29bc60d6ab4814",
+      "size": 60,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/277cbc08b2286e0f046b543e1f29bc60d6ab4814"
+    },
+    {
+      "path": "src/freehand/integrations/harbor.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ca803e52138a77dd94ba1fd9c7daa6a20e55b0cd",
+      "size": 12860,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ca803e52138a77dd94ba1fd9c7daa6a20e55b0cd"
+    },
+    {
+      "path": "src/freehand/mcp.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9a28837a6e407a79d8e54a0605472c0f6458bce5",
+      "size": 21002,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9a28837a6e407a79d8e54a0605472c0f6458bce5"
+    },
+    {
+      "path": "src/freehand/meter.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d32b5ca1a7b8908f3d8cb0d130a7fbcf105e5789",
+      "size": 18481,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d32b5ca1a7b8908f3d8cb0d130a7fbcf105e5789"
+    },
+    {
+      "path": "src/freehand/model-icons.LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9cb1e9600201297fde948a6386c6f1447b5bc58",
+      "size": 1812,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c9cb1e9600201297fde948a6386c6f1447b5bc58"
+    },
+    {
+      "path": "src/freehand/model-icons.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1502076b3efb62182341201dcf036cb73b23eb69",
+      "size": 446616,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1502076b3efb62182341201dcf036cb73b23eb69"
+    },
+    {
+      "path": "src/freehand/model-metadata.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aeb8374a7a61066dc940a168a6a4b03c1b49b64e",
+      "size": 982964,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/aeb8374a7a61066dc940a168a6a4b03c1b49b64e"
+    },
+    {
+      "path": "src/freehand/modelicons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "161632c9bb5d5a4971174a777533047de16aecae",
+      "size": 7483,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/161632c9bb5d5a4971174a777533047de16aecae"
+    },
+    {
+      "path": "src/freehand/modelmetadata.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3264b8144de24a5671530b763c0438375c046823",
+      "size": 3688,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3264b8144de24a5671530b763c0438375c046823"
+    },
+    {
+      "path": "src/freehand/prompt.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4af8931f984fed93caad3b2d1dcc92b593b649a",
+      "size": 1152,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b4af8931f984fed93caad3b2d1dcc92b593b649a"
+    },
+    {
+      "path": "src/freehand/runtime",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "1e1a5c892058a8674e496eccf0cfe2efbb7821f0",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/1e1a5c892058a8674e496eccf0cfe2efbb7821f0"
+    },
+    {
+      "path": "src/freehand/runtime/__init__.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b4438e93bc120ca65cfcd249b1532c3c0b8c4bef",
+      "size": 101,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b4438e93bc120ca65cfcd249b1532c3c0b8c4bef"
+    },
+    {
+      "path": "src/freehand/runtime/agent.py",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "490d059267f735c3b0803e94beba8c50ca604d17",
+      "size": 100414,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/490d059267f735c3b0803e94beba8c50ca604d17"
+    },
+    {
+      "path": "src/freehand/runtime/auth.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16260f57dd5271bcfc388d57fb4098f810058664",
+      "size": 19707,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/16260f57dd5271bcfc388d57fb4098f810058664"
+    },
+    {
+      "path": "src/freehand/runtime/calltrace.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "550e9753050ac4306cad4c2d4fa0f66c78029bdf",
+      "size": 9157,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/550e9753050ac4306cad4c2d4fa0f66c78029bdf"
+    },
+    {
+      "path": "src/freehand/runtime/compaction.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bdf2a980da68f5e965eccf16dba03df7a87db3e",
+      "size": 12023,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0bdf2a980da68f5e965eccf16dba03df7a87db3e"
+    },
+    {
+      "path": "src/freehand/runtime/copilot.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "99470bfd62f35e43293b95f7a4c23d9f0e7939e7",
+      "size": 7684,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/99470bfd62f35e43293b95f7a4c23d9f0e7939e7"
+    },
+    {
+      "path": "src/freehand/runtime/progress.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2767f34c31cf453809991bc0bb505028df37706e",
+      "size": 2394,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2767f34c31cf453809991bc0bb505028df37706e"
+    },
+    {
+      "path": "src/freehand/runtime/providers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7152b802f26faed2ca50c1d750f1c93d5aa62431",
+      "size": 92046,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7152b802f26faed2ca50c1d750f1c93d5aa62431"
+    },
+    {
+      "path": "src/freehand/runtime/run.sh",
+      "mode": "100755",
+      "type": "blob",
+      "sha": "d1e6a5ecfb4a08cb29460f02be220374619f9a0e",
+      "size": 254,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d1e6a5ecfb4a08cb29460f02be220374619f9a0e"
+    },
+    {
+      "path": "src/freehand/runtime/shellenv.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c68382fb70a7bb084a6e557925e58aa25f42ba22",
+      "size": 2102,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c68382fb70a7bb084a6e557925e58aa25f42ba22"
+    },
+    {
+      "path": "src/freehand/runtime/wsclient.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "000c80832f0a9d2843405012faab1b9f49d45ae1",
+      "size": 8990,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/000c80832f0a9d2843405012faab1b9f49d45ae1"
+    },
+    {
+      "path": "src/freehand/server.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bc54fc1952a59674c05053b95d8ee2483f46250",
+      "size": 70804,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0bc54fc1952a59674c05053b95d8ee2483f46250"
+    },
+    {
+      "path": "src/freehand/session.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb8781b64facf90781b345ab4ec6569637e92174",
+      "size": 49755,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/bb8781b64facf90781b345ab4ec6569637e92174"
+    },
+    {
+      "path": "src/freehand/snapshots.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1edfb610ffcafbf063b87c048a47193cb62e3a33",
+      "size": 20252,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1edfb610ffcafbf063b87c048a47193cb62e3a33"
+    },
+    {
+      "path": "src/freehand/stats.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f0534096dd1af1cb1972e4e5b42c6ac1c8b156a",
+      "size": 6359,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7f0534096dd1af1cb1972e4e5b42c6ac1c8b156a"
+    },
+    {
+      "path": "src/freehand/style.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2597582fa8f42b77fab2cf4fa6b53f5c27142b2e",
+      "size": 8767,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2597582fa8f42b77fab2cf4fa6b53f5c27142b2e"
+    },
+    {
+      "path": "src/freehand/suggestions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e78e0719f474e26551e9fc39339d42708e3c927a",
+      "size": 6901,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e78e0719f474e26551e9fc39339d42708e3c927a"
+    },
+    {
+      "path": "src/freehand/terminal_child.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb76909ad44eb3108120eb5be91062a6caff1f9d",
+      "size": 351,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/bb76909ad44eb3108120eb5be91062a6caff1f9d"
+    },
+    {
+      "path": "src/freehand/terminal_theme.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "702611fed5e4b4e31884e86c933ab9a61fbcf5e8",
+      "size": 4724,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/702611fed5e4b4e31884e86c933ab9a61fbcf5e8"
+    },
+    {
+      "path": "src/freehand/terminals.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f85e922b8bff9be925a494b311039a4a3d971acc",
+      "size": 4274,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f85e922b8bff9be925a494b311039a4a3d971acc"
+    },
+    {
+      "path": "src/freehand/tui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ccf321c5fd6afdead408be7c7c8b5539e7f21e4c",
+      "size": 81403,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ccf321c5fd6afdead408be7c7c8b5539e7f21e4c"
+    },
+    {
+      "path": "src/freehand/ui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5910ce0afba5f56c765abce8ca559cb64edb0328",
+      "size": 165017,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5910ce0afba5f56c765abce8ca559cb64edb0328"
+    },
+    {
+      "path": "src/freehand/usercommands.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "be8110797af503fe9a76d42abc52025a4943335f",
+      "size": 5053,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/be8110797af503fe9a76d42abc52025a4943335f"
+    },
+    {
+      "path": "src/freehand/web",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "8c0d468e3398e67eecc839581dfbedd4d29acf82",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/8c0d468e3398e67eecc839581dfbedd4d29acf82"
+    },
+    {
+      "path": "src/freehand/web/app.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7e46cb36fde990e7ae58a8fe09af03799d995c8b",
+      "size": 128548,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7e46cb36fde990e7ae58a8fe09af03799d995c8b"
+    },
+    {
+      "path": "src/freehand/web/app.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c08d6d5a185acc8c8fc9578e666d2994c90852de",
+      "size": 273847,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c08d6d5a185acc8c8fc9578e666d2994c90852de"
+    },
+    {
+      "path": "src/freehand/web/favicon.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dc215272cc32c1d1111981dbbd9a998c43201e7",
+      "size": 4445,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7dc215272cc32c1d1111981dbbd9a998c43201e7"
+    },
+    {
+      "path": "src/freehand/web/file-icons.LICENSE",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf3452b6503dcc6a637329b201c23a33ff222701",
+      "size": 13448,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cf3452b6503dcc6a637329b201c23a33ff222701"
+    },
+    {
+      "path": "src/freehand/web/file-icons.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1b4a43af6894ee8090ee18c28f779bf24a59905",
+      "size": 3719,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a1b4a43af6894ee8090ee18c28f779bf24a59905"
+    },
+    {
+      "path": "src/freehand/web/file-icons.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11ee9b2353ce4a30e210022ed7295584aeb963d4",
+      "size": 44484,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/11ee9b2353ce4a30e210022ed7295584aeb963d4"
+    },
+    {
+      "path": "src/freehand/web/i18n.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "338feeec69a298b2ec75e7d2dd15239b65b552e7",
+      "size": 47155,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/338feeec69a298b2ec75e7d2dd15239b65b552e7"
+    },
+    {
+      "path": "src/freehand/web/index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fe353a39ede4692d7bd499c8707642f6cf9d7c5",
+      "size": 6458,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9fe353a39ede4692d7bd499c8707642f6cf9d7c5"
+    },
+    {
+      "path": "src/freehand/web/logo-on-dark.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "64d6402c142edc5ff986feebef1f6f4f0a2391d9",
+      "size": 26904,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/64d6402c142edc5ff986feebef1f6f4f0a2391d9"
+    },
+    {
+      "path": "src/freehand/web/logo-on-light.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2b57a998982cf98d4674ab6ecb8299e34eb2501",
+      "size": 26904,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f2b57a998982cf98d4674ab6ecb8299e34eb2501"
+    },
+    {
+      "path": "src/freehand/web/md.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6de96227e869edc702d555b255291e2fc1ddc44e",
+      "size": 52923,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6de96227e869edc702d555b255291e2fc1ddc44e"
+    },
+    {
+      "path": "src/freehand/web/panels.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bb151efff294323f8cad8008bb5e92b049c9d673",
+      "size": 16827,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/bb151efff294323f8cad8008bb5e92b049c9d673"
+    },
+    {
+      "path": "src/freehand/web/panels.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b3f32ac6f7cf22ee161f92f850fec69aa8e34187",
+      "size": 39467,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b3f32ac6f7cf22ee161f92f850fec69aa8e34187"
+    },
+    {
+      "path": "src/freehand/web/pen.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1b6975d1c85688401eafe13dcc586a615593a7a6",
+      "size": 6000,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1b6975d1c85688401eafe13dcc586a615593a7a6"
+    },
+    {
+      "path": "src/freehand/web/splash.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2419ed536809a8e9ac3fd67952b61dec8d3a1d15",
+      "size": 6908,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2419ed536809a8e9ac3fd67952b61dec8d3a1d15"
+    },
+    {
+      "path": "src/freehand/web/splash.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8e2beb6ef0932e219c5c5469fb53d2ca29d5eb6",
+      "size": 35700,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e8e2beb6ef0932e219c5c5469fb53d2ca29d5eb6"
+    },
+    {
+      "path": "src/freehand/web/state.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d31ab269fb8b7beb617a0158e7fe9d9ed466bbf6",
+      "size": 5781,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d31ab269fb8b7beb617a0158e7fe9d9ed466bbf6"
+    },
+    {
+      "path": "src/freehand/web/suggestions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5a1d7cec7ac59ea0390d431f7b8773a0911c28a0",
+      "size": 3901,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5a1d7cec7ac59ea0390d431f7b8773a0911c28a0"
+    },
+    {
+      "path": "src/freehand/web/terminal.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39ebd361762bedf00c34c0335f2b45dc9b1b1237",
+      "size": 17841,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/39ebd361762bedf00c34c0335f2b45dc9b1b1237"
+    },
+    {
+      "path": "src/freehand/web/timeline.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c09d5c2378e89e1d4a3147d609e79db8aaac7a8",
+      "size": 10077,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6c09d5c2378e89e1d4a3147d609e79db8aaac7a8"
+    },
+    {
+      "path": "src/freehand/web/welcome-motion.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70804ac9489751686577311c383ae1166a3d25e0",
+      "size": 8300,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/70804ac9489751686577311c383ae1166a3d25e0"
+    },
+    {
+      "path": "src/freehand/web/welcome-tagline.svg",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c3891fca07fb0ec5914232429d0580d0081293a",
+      "size": 20104,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6c3891fca07fb0ec5914232429d0580d0081293a"
+    },
+    {
+      "path": "src/freehand/web/workbench.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4bd9245694deae0725c637e41ef35a9b33c94768",
+      "size": 13245,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4bd9245694deae0725c637e41ef35a9b33c94768"
+    },
+    {
+      "path": "src/freehand/web/workbench.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bc58ad30fdfb981ebd3f3b0612c775d8c6a57941",
+      "size": 147877,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/bc58ad30fdfb981ebd3f3b0612c775d8c6a57941"
+    },
+    {
+      "path": "src/freehand/workbench.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "366284b954fb071d7745245391e3635e7f75ee45",
+      "size": 39822,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/366284b954fb071d7745245391e3635e7f75ee45"
+    },
+    {
+      "path": "src/freehand/workbench_state.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07265cfe2bc061e5d286ff93c40052d9ddad2a2f",
+      "size": 3677,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/07265cfe2bc061e5d286ff93c40052d9ddad2a2f"
+    },
+    {
+      "path": "tests",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "06e3f106955bf43b37c190072fab537081550e8b",
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/trees/06e3f106955bf43b37c190072fab537081550e8b"
+    },
+    {
+      "path": "tests/browser_ui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9c3ba2d4e5103ab6e5f09b83a9560dbece65b02",
+      "size": 3559,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d9c3ba2d4e5103ab6e5f09b83a9560dbece65b02"
+    },
+    {
+      "path": "tests/conftest.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4f000cd6f4ac479e3cedc78aa5137e8f5ed6e806",
+      "size": 4043,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4f000cd6f4ac479e3cedc78aa5137e8f5ed6e806"
+    },
+    {
+      "path": "tests/desktop_attachments.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d64f279ea9429729d4dfa9f23c914b37810598a3",
+      "size": 4887,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d64f279ea9429729d4dfa9f23c914b37810598a3"
+    },
+    {
+      "path": "tests/desktop_build_dependencies.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fdd5ae087692a825540732a8206cfba2d6c66c6",
+      "size": 3245,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1fdd5ae087692a825540732a8206cfba2d6c66c6"
+    },
+    {
+      "path": "tests/desktop_development.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eed21ead5c7d1a101684853a07185fc1cadc4279",
+      "size": 6162,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/eed21ead5c7d1a101684853a07185fc1cadc4279"
+    },
+    {
+      "path": "tests/desktop_no_project.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cdc35921dff3626453e9e1b0e88bc2f7dd37693e",
+      "size": 3073,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cdc35921dff3626453e9e1b0e88bc2f7dd37693e"
+    },
+    {
+      "path": "tests/desktop_notice_sound.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2ef72605389eb1a0e18c49667bf78f2f033859a5",
+      "size": 2619,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2ef72605389eb1a0e18c49667bf78f2f033859a5"
+    },
+    {
+      "path": "tests/desktop_notifications.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "49b05ddd40969c88081f4bc4206af20b110d7530",
+      "size": 9921,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/49b05ddd40969c88081f4bc4206af20b110d7530"
+    },
+    {
+      "path": "tests/desktop_recovery.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ce5ca37f1c8005cd68aa580d0b53410283984ce7",
+      "size": 977,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ce5ca37f1c8005cd68aa580d0b53410283984ce7"
+    },
+    {
+      "path": "tests/desktop_release_updates.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fbf8885e955ea03e60f6cf3da4ee79e838d14088",
+      "size": 8804,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/fbf8885e955ea03e60f6cf3da4ee79e838d14088"
+    },
+    {
+      "path": "tests/desktop_service.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e5feb3eddf4e2dac0abd4735723c7d67d5f6364",
+      "size": 9036,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0e5feb3eddf4e2dac0abd4735723c7d67d5f6364"
+    },
+    {
+      "path": "tests/desktop_updates.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a85a6453d3f3ae5fbc79dc481aec3cbfba6b6bb0",
+      "size": 13685,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a85a6453d3f3ae5fbc79dc481aec3cbfba6b6bb0"
+    },
+    {
+      "path": "tests/fake_providers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f823d6d2bd0a649a58cdd8230f1fbeb724f4a3a",
+      "size": 9094,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7f823d6d2bd0a649a58cdd8230f1fbeb724f4a3a"
+    },
+    {
+      "path": "tests/fake_ws.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9fdba89e6f32e45e4dcb56eee1a52bc01561efd2",
+      "size": 6507,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9fdba89e6f32e45e4dcb56eee1a52bc01561efd2"
+    },
+    {
+      "path": "tests/fakes.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41dcb27a6d93de9e4b3ac14bf6b6f24c26b65926",
+      "size": 11486,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/41dcb27a6d93de9e4b3ac14bf6b6f24c26b65926"
+    },
+    {
+      "path": "tests/pty_driver.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5fe1cb742dff5cfe261566ce431180033be87175",
+      "size": 3594,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5fe1cb742dff5cfe261566ce431180033be87175"
+    },
+    {
+      "path": "tests/repl_driver.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf4cbb1762e6f4edcc65ec55259803abe128e3eb",
+      "size": 2182,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/bf4cbb1762e6f4edcc65ec55259803abe128e3eb"
+    },
+    {
+      "path": "tests/test_anthropic_images.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cf04ea490de5fcb566a255259bb3028d0a173b9e",
+      "size": 11441,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cf04ea490de5fcb566a255259bb3028d0a173b9e"
+    },
+    {
+      "path": "tests/test_auth.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28d1beae14198cc942f1280597cc76f0936d3d89",
+      "size": 8128,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/28d1beae14198cc942f1280597cc76f0936d3d89"
+    },
+    {
+      "path": "tests/test_brand_assets.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ead06072c6b7e576a80da9e35f9a3f3c16b15dec",
+      "size": 4127,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ead06072c6b7e576a80da9e35f9a3f3c16b15dec"
+    },
+    {
+      "path": "tests/test_browser_driver.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5b0d288ccf2771915681ab2f48eb5e175db29d49",
+      "size": 1647,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5b0d288ccf2771915681ab2f48eb5e175db29d49"
+    },
+    {
+      "path": "tests/test_browser_harness.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d5ddbf9c0fa2083198b7f296cd07e61aad84abf2",
+      "size": 1439,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d5ddbf9c0fa2083198b7f296cd07e61aad84abf2"
+    },
+    {
+      "path": "tests/test_calltrace.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2331dff1c6c38f851b62d5b36f7502c7023dab34",
+      "size": 4665,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2331dff1c6c38f851b62d5b36f7502c7023dab34"
+    },
+    {
+      "path": "tests/test_chat_images.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63464ef0fc3cc21618721982ea78c8f93847ee38",
+      "size": 11641,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/63464ef0fc3cc21618721982ea78c8f93847ee38"
+    },
+    {
+      "path": "tests/test_ci.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8488ff0a488fd321b9c58e09a9298d0873181421",
+      "size": 13790,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8488ff0a488fd321b9c58e09a9298d0873181421"
+    },
+    {
+      "path": "tests/test_compaction.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3dfad8b66603acd0794565b15c526d88a10455b1",
+      "size": 17458,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3dfad8b66603acd0794565b15c526d88a10455b1"
+    },
+    {
+      "path": "tests/test_connection_checks.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "78ebc439d4f9f5ad3d5c664f7e37cf71cecbccab",
+      "size": 7404,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/78ebc439d4f9f5ad3d5c664f7e37cf71cecbccab"
+    },
+    {
+      "path": "tests/test_connections.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "171ec837478d399261c498ab4319ad088d372316",
+      "size": 14642,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/171ec837478d399261c498ab4319ad088d372316"
+    },
+    {
+      "path": "tests/test_context_window.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4492634248411acebc1629578a0d03fb03ce20f5",
+      "size": 4161,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4492634248411acebc1629578a0d03fb03ce20f5"
+    },
+    {
+      "path": "tests/test_copilot.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19c2603311295431ab5a5e597ef8ca315f1ef887",
+      "size": 25331,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/19c2603311295431ab5a5e597ef8ca315f1ef887"
+    },
+    {
+      "path": "tests/test_copilot_sdk_contract.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e22f74921b16a551316de43e35793567faefa8a9",
+      "size": 3830,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e22f74921b16a551316de43e35793567faefa8a9"
+    },
+    {
+      "path": "tests/test_daemon.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0db46cc90b5d19bb09edbe0884c99243a1386a83",
+      "size": 4074,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0db46cc90b5d19bb09edbe0884c99243a1386a83"
+    },
+    {
+      "path": "tests/test_desktop_attachments.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "84d26ac6b10503e1b9a62246ccde77f5e91565c9",
+      "size": 650,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/84d26ac6b10503e1b9a62246ccde77f5e91565c9"
+    },
+    {
+      "path": "tests/test_desktop_no_project.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1eb29b5100bb545b3afec97cfc367306ada821ea",
+      "size": 548,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1eb29b5100bb545b3afec97cfc367306ada821ea"
+    },
+    {
+      "path": "tests/test_desktop_notice_page.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ee8955a2a243736e20482f98af3ecae72589046a",
+      "size": 4477,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ee8955a2a243736e20482f98af3ecae72589046a"
+    },
+    {
+      "path": "tests/test_desktop_notifications.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4b33fc4eb40f39f92d1bad665e31042f9ee2384e",
+      "size": 1067,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4b33fc4eb40f39f92d1bad665e31042f9ee2384e"
+    },
+    {
+      "path": "tests/test_desktop_service_ui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "749f50dc50813904c78180fb14d1924a7d976ae3",
+      "size": 2550,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/749f50dc50813904c78180fb14d1924a7d976ae3"
+    },
+    {
+      "path": "tests/test_desktop_updates.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5df9a102e5eee085d48e807f5be02f03a7837e54",
+      "size": 709,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5df9a102e5eee085d48e807f5be02f03a7837e54"
+    },
+    {
+      "path": "tests/test_desktop_workbench.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38e7d6a9d87bf6641ae2028003d6c8f12bc9ab42",
+      "size": 2649,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/38e7d6a9d87bf6641ae2028003d6c8f12bc9ab42"
+    },
+    {
+      "path": "tests/test_empty_replies.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7f02dc1c196806b19a230d37ec6905333d82ee00",
+      "size": 6864,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7f02dc1c196806b19a230d37ec6905333d82ee00"
+    },
+    {
+      "path": "tests/test_failures.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70f7134d9ddd421d580893e7e2a614b3762d5c26",
+      "size": 7641,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/70f7134d9ddd421d580893e7e2a614b3762d5c26"
+    },
+    {
+      "path": "tests/test_fake_servers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd5fba1a7f99d11a80230403ae098d49831d7522",
+      "size": 1899,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/fd5fba1a7f99d11a80230403ae098d49831d7522"
+    },
+    {
+      "path": "tests/test_file_index_paths.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7fc3c90c8b9043a27cba71a16a8e53865b2cac1a",
+      "size": 756,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7fc3c90c8b9043a27cba71a16a8e53865b2cac1a"
+    },
+    {
+      "path": "tests/test_fullscreen.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "efeb68a7b404c98690d0b903f2683bc5a446cad3",
+      "size": 4874,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/efeb68a7b404c98690d0b903f2683bc5a446cad3"
+    },
+    {
+      "path": "tests/test_git_compare_urls.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5712d067a186ef152492ddaa09344225997d1d33",
+      "size": 916,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5712d067a186ef152492ddaa09344225997d1d33"
+    },
+    {
+      "path": "tests/test_gitflow.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5f4be02e92f9246a2a6ead3827786d34e51df030",
+      "size": 9283,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5f4be02e92f9246a2a6ead3827786d34e51df030"
+    },
+    {
+      "path": "tests/test_hardening.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9867d5643079c352c0dde3f0bee1090ddca7e733",
+      "size": 16626,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9867d5643079c352c0dde3f0bee1090ddca7e733"
+    },
+    {
+      "path": "tests/test_html_preview.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3085cc5a54b23c99f0472001ed4298cf30cf4c58",
+      "size": 7308,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3085cc5a54b23c99f0472001ed4298cf30cf4c58"
+    },
+    {
+      "path": "tests/test_image_recovery.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "670b6a188b84c8b7a4bc06ace1933ac61b45d223",
+      "size": 5618,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/670b6a188b84c8b7a4bc06ace1933ac61b45d223"
+    },
+    {
+      "path": "tests/test_image_storage.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e8654d40e29dd46ae9c37eb8c0116613f452f342",
+      "size": 1059,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e8654d40e29dd46ae9c37eb8c0116613f452f342"
+    },
+    {
+      "path": "tests/test_inputs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "829562336b25abddeeba65c17dcd69ad328a6a74",
+      "size": 12498,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/829562336b25abddeeba65c17dcd69ad328a6a74"
+    },
+    {
+      "path": "tests/test_interactive.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "07a2c3bbb24ec544eba71a60e0be3f87d10d64cd",
+      "size": 22885,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/07a2c3bbb24ec544eba71a60e0be3f87d10d64cd"
+    },
+    {
+      "path": "tests/test_interrupted_markdown_export.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70fd37ec83e8b6de462c779cca2bb070a59ed00e",
+      "size": 1293,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/70fd37ec83e8b6de462c779cca2bb070a59ed00e"
+    },
+    {
+      "path": "tests/test_invalid_session_metadata.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ea2dfd17c47b960603c57ff14000be1474bf0408",
+      "size": 1264,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ea2dfd17c47b960603c57ff14000be1474bf0408"
+    },
+    {
+      "path": "tests/test_mcp.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3421d784aa609daa16b7ad76e5ab27a80982bc9",
+      "size": 11022,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c3421d784aa609daa16b7ad76e5ab27a80982bc9"
+    },
+    {
+      "path": "tests/test_mcp_closed_stdout.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2fac2540325f70abff1d40c1921a5cd75f9fafbb",
+      "size": 602,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2fac2540325f70abff1d40c1921a5cd75f9fafbb"
+    },
+    {
+      "path": "tests/test_mcp_pagination.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "afb1490bc8119a52248e7a655739817f1274d8bc",
+      "size": 1111,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/afb1490bc8119a52248e7a655739817f1274d8bc"
+    },
+    {
+      "path": "tests/test_mcp_socket_paths.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b9de2b1b5e31c5d7221a6530e50c3f363a83fe01",
+      "size": 942,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b9de2b1b5e31c5d7221a6530e50c3f363a83fe01"
+    },
+    {
+      "path": "tests/test_mcp_sse_completion.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "658ccf75c8aaa758039b8a726754bf07ab0cbd33",
+      "size": 1859,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/658ccf75c8aaa758039b8a726754bf07ab0cbd33"
+    },
+    {
+      "path": "tests/test_mcp_stdout_json.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "385d24e21ed703578ffd6664518e9d74696003f4",
+      "size": 832,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/385d24e21ed703578ffd6664518e9d74696003f4"
+    },
+    {
+      "path": "tests/test_meter.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19ad40e90bea6d37f6a725124fd431e48bb16bee",
+      "size": 8334,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/19ad40e90bea6d37f6a725124fd431e48bb16bee"
+    },
+    {
+      "path": "tests/test_model_discovery.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfdba995bf662ed5330a2dfda03674195777e0cf",
+      "size": 7395,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/dfdba995bf662ed5330a2dfda03674195777e0cf"
+    },
+    {
+      "path": "tests/test_model_icons.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "612a9b67d7e84d2663c0ce76c67b74575aa198b7",
+      "size": 5170,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/612a9b67d7e84d2663c0ce76c67b74575aa198b7"
+    },
+    {
+      "path": "tests/test_model_metadata.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e083ba7597e4f5cf3c9f6a196fff1d2ebbfb680a",
+      "size": 7429,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e083ba7597e4f5cf3c9f6a196fff1d2ebbfb680a"
+    },
+    {
+      "path": "tests/test_next_question.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ee662b3b71244e85fa95726b4869ee7d62c3748",
+      "size": 11509,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6ee662b3b71244e85fa95726b4869ee7d62c3748"
+    },
+    {
+      "path": "tests/test_no_project.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "451ee9d796602a4766a5dca4e1513a7328cda8f4",
+      "size": 7471,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/451ee9d796602a4766a5dca4e1513a7328cda8f4"
+    },
+    {
+      "path": "tests/test_packaging.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4290688b9057583f85a7051b1479c2e8427be4ef",
+      "size": 4787,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4290688b9057583f85a7051b1479c2e8427be4ef"
+    },
+    {
+      "path": "tests/test_pricing_display.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "402a173d124a78f999e1735dc404fe880bed9e11",
+      "size": 5109,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/402a173d124a78f999e1735dc404fe880bed9e11"
+    },
+    {
+      "path": "tests/test_progress_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c4d46b9893e26253c940a1d30d771f39f0151b6d",
+      "size": 4510,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c4d46b9893e26253c940a1d30d771f39f0151b6d"
+    },
+    {
+      "path": "tests/test_progress_updates.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3679904ed7ddb222dbd29f6afd80154bad1f205e",
+      "size": 6268,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3679904ed7ddb222dbd29f6afd80154bad1f205e"
+    },
+    {
+      "path": "tests/test_provider_conformance.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f9459b8c7c3ce69626a6280fd5b3c38c596b9926",
+      "size": 8759,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f9459b8c7c3ce69626a6280fd5b3c38c596b9926"
+    },
+    {
+      "path": "tests/test_provider_http.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a8040f49cd0b6d243557260358f469fb49e8c01e",
+      "size": 4267,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a8040f49cd0b6d243557260358f469fb49e8c01e"
+    },
+    {
+      "path": "tests/test_providers.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "db8dabcaa572cb70f5325401a704e56408d7c8d1",
+      "size": 37569,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/db8dabcaa572cb70f5325401a704e56408d7c8d1"
+    },
+    {
+      "path": "tests/test_queue_withdrawal.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5d9a1d2dcdc49cbfff3b1ccc08a93588d5868627",
+      "size": 1187,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5d9a1d2dcdc49cbfff3b1ccc08a93588d5868627"
+    },
+    {
+      "path": "tests/test_release_dependencies.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c5ee1727828495bb5bf9233530c4a28cdda4e81",
+      "size": 810,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3c5ee1727828495bb5bf9233530c4a28cdda4e81"
+    },
+    {
+      "path": "tests/test_release_workflows.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "438d3d6b2c7962d787ddc6b5cc0b78d91322ac76",
+      "size": 10582,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/438d3d6b2c7962d787ddc6b5cc0b78d91322ac76"
+    },
+    {
+      "path": "tests/test_retry.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "435652d66d4d2b28f7b2c87586c00b9d5f8ef9db",
+      "size": 11989,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/435652d66d4d2b28f7b2c87586c00b9d5f8ef9db"
+    },
+    {
+      "path": "tests/test_rewind_preview.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "138b608481e96e5b7c9616609ba41973472bdc5d",
+      "size": 4491,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/138b608481e96e5b7c9616609ba41973472bdc5d"
+    },
+    {
+      "path": "tests/test_runtime.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ba1a294b84e9f2b454ac680ff978dac091126b2d",
+      "size": 30427,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ba1a294b84e9f2b454ac680ff978dac091126b2d"
+    },
+    {
+      "path": "tests/test_server.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "34f17cb4a35a44dfe291bd5b52205d088659eefc",
+      "size": 66796,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/34f17cb4a35a44dfe291bd5b52205d088659eefc"
+    },
+    {
+      "path": "tests/test_service_tier.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7ab0553d9171338e1243bd588136ccf01dedf03d",
+      "size": 7871,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/7ab0553d9171338e1243bd588136ccf01dedf03d"
+    },
+    {
+      "path": "tests/test_setup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fd69d77f7d7eac6dd389cca62f370a1ce9af7b38",
+      "size": 15780,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/fd69d77f7d7eac6dd389cca62f370a1ce9af7b38"
+    },
+    {
+      "path": "tests/test_signin_refresh_during_discovery.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "06f514bfce396052c4e8008a6901f32146cc4aa5",
+      "size": 2771,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/06f514bfce396052c4e8008a6901f32146cc4aa5"
+    },
+    {
+      "path": "tests/test_snapshot_repositories.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "70115f5fd8ad10725cd4c54ab2f13b3a5b449fb2",
+      "size": 9117,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/70115f5fd8ad10725cd4c54ab2f13b3a5b449fb2"
+    },
+    {
+      "path": "tests/test_snapshot_repository_api.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e766cb219f77e6e5e18694cbb141d852c4059bdc",
+      "size": 3130,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e766cb219f77e6e5e18694cbb141d852c4059bdc"
+    },
+    {
+      "path": "tests/test_snapshot_repository_terminal.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fd488177b45f15a52e0bab9ff69ed08ce21599d",
+      "size": 1571,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0fd488177b45f15a52e0bab9ff69ed08ce21599d"
+    },
+    {
+      "path": "tests/test_snapshots.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7522de5be18fb29a7af730472b2e3cc94083dc9",
+      "size": 9816,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e7522de5be18fb29a7af730472b2e3cc94083dc9"
+    },
+    {
+      "path": "tests/test_steering.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "83a9ea6273036951a18cb2a30b1069698bf61de7",
+      "size": 4609,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/83a9ea6273036951a18cb2a30b1069698bf61de7"
+    },
+    {
+      "path": "tests/test_terminal.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91ec5879981978c8383628489d36f0c5f15e4442",
+      "size": 36179,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/91ec5879981978c8383628489d36f0c5f15e4442"
+    },
+    {
+      "path": "tests/test_terminal_startup_cleanup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87056b5d7c1b266110255083fc5524f056d675a7",
+      "size": 838,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/87056b5d7c1b266110255083fc5524f056d675a7"
+    },
+    {
+      "path": "tests/test_terminal_theme.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f4a11908201c6a69f88aebd273741ddcacf91098",
+      "size": 18332,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f4a11908201c6a69f88aebd273741ddcacf91098"
+    },
+    {
+      "path": "tests/test_tool_descriptions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ef0f54241c53ebe821307d6ef7369ee5d6160f1",
+      "size": 3467,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1ef0f54241c53ebe821307d6ef7369ee5d6160f1"
+    },
+    {
+      "path": "tests/test_transport.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e52e626613ca9342e69bb9cfe6f28acdda63faf3",
+      "size": 9798,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e52e626613ca9342e69bb9cfe6f28acdda63faf3"
+    },
+    {
+      "path": "tests/test_trust.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bf7121815c46085a878a5ce20bc0cd2b4f26f2dd",
+      "size": 7658,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/bf7121815c46085a878a5ce20bc0cd2b4f26f2dd"
+    },
+    {
+      "path": "tests/test_tui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6326eb04c6cba228019325b2dc9d88a182a64f98",
+      "size": 5981,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6326eb04c6cba228019325b2dc9d88a182a64f98"
+    },
+    {
+      "path": "tests/test_tui_audit.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c9e27bae37eba712d24ea027d6a3d2791228e45b",
+      "size": 10015,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/c9e27bae37eba712d24ea027d6a3d2791228e45b"
+    },
+    {
+      "path": "tests/test_tui_details.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cfffd2ce0d82b92dfce28815a0e4fb2c68995b35",
+      "size": 13846,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cfffd2ce0d82b92dfce28815a0e4fb2c68995b35"
+    },
+    {
+      "path": "tests/test_tui_fixes.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6c1d6c2e050135a0dad5a75cf6ebc2e2a775c749",
+      "size": 38188,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6c1d6c2e050135a0dad5a75cf6ebc2e2a775c749"
+    },
+    {
+      "path": "tests/test_upstream_faults.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4646ab4690218757182f4f7e5f24007a0ee9dfc6",
+      "size": 7225,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4646ab4690218757182f4f7e5f24007a0ee9dfc6"
+    },
+    {
+      "path": "tests/test_usercommands.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6ebc673d176a1e1b164c8766065ff93d180d0cad",
+      "size": 2070,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6ebc673d176a1e1b164c8766065ff93d180d0cad"
+    },
+    {
+      "path": "tests/test_ux_matrix.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "711bd64a6b205eb036bba30cf74bea77ad8d85fb",
+      "size": 4121,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/711bd64a6b205eb036bba30cf74bea77ad8d85fb"
+    },
+    {
+      "path": "tests/test_web_attachments.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "babd3054794caf23ae0732caf7d5c39a64398d44",
+      "size": 14227,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/babd3054794caf23ae0732caf7d5c39a64398d44"
+    },
+    {
+      "path": "tests/test_web_branch_picker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9f1cdbd224e8919cb0944192e5e2b002645ddb22",
+      "size": 7228,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/9f1cdbd224e8919cb0944192e5e2b002645ddb22"
+    },
+    {
+      "path": "tests/test_web_composer.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f85f7d8a0c77989e14e90c15e00d308feece2081",
+      "size": 22446,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f85f7d8a0c77989e14e90c15e00d308feece2081"
+    },
+    {
+      "path": "tests/test_web_connection_checks.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2f22fd3ba9d368cd2c84a6de4ca8d05d767fd317",
+      "size": 8775,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2f22fd3ba9d368cd2c84a6de4ca8d05d767fd317"
+    },
+    {
+      "path": "tests/test_web_copilot.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d9ca289a3b4647100080016439c2c99701c24aa0",
+      "size": 2480,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d9ca289a3b4647100080016439c2c99701c24aa0"
+    },
+    {
+      "path": "tests/test_web_daily.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5a78e028e610bd3caa7004e4def6cb33a314013",
+      "size": 18137,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b5a78e028e610bd3caa7004e4def6cb33a314013"
+    },
+    {
+      "path": "tests/test_web_dialogs.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "63ba35e138be0c793797e87e6f683afd3fd79830",
+      "size": 9391,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/63ba35e138be0c793797e87e6f683afd3fd79830"
+    },
+    {
+      "path": "tests/test_web_e2e.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e57c78a0b4b5ae866d8dfa5ff30fd096a74d81d",
+      "size": 53689,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6e57c78a0b4b5ae866d8dfa5ff30fd096a74d81d"
+    },
+    {
+      "path": "tests/test_web_e2e_more.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "16e2002c09e821ce9ed1366b769fac31281b620d",
+      "size": 40532,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/16e2002c09e821ce9ed1366b769fac31281b620d"
+    },
+    {
+      "path": "tests/test_web_feel.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "084a2b9eb55326f3338df22ca5a276120b6f274c",
+      "size": 15531,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/084a2b9eb55326f3338df22ca5a276120b6f274c"
+    },
+    {
+      "path": "tests/test_web_file_review.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f8284065e9c40c63cad8bd3f5e07e84e70419bf8",
+      "size": 21080,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f8284065e9c40c63cad8bd3f5e07e84e70419bf8"
+    },
+    {
+      "path": "tests/test_web_files.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f187de82e295486e0c2d958e893a3ef2d1e73ce1",
+      "size": 22445,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/f187de82e295486e0c2d958e893a3ef2d1e73ce1"
+    },
+    {
+      "path": "tests/test_web_images.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cda6e53eac0707d097376f216ae6864f7cb20521",
+      "size": 15408,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cda6e53eac0707d097376f216ae6864f7cb20521"
+    },
+    {
+      "path": "tests/test_web_interactions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "00d4b26e17dd7d51ee2c0756bf68ce7996af108b",
+      "size": 7558,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/00d4b26e17dd7d51ee2c0756bf68ce7996af108b"
+    },
+    {
+      "path": "tests/test_web_layout.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "89972c69b032ea0ec3518af27c651d37cfcc180d",
+      "size": 26843,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/89972c69b032ea0ec3518af27c651d37cfcc180d"
+    },
+    {
+      "path": "tests/test_web_math.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ec9cbd09db103d834e2a0a227ea3002ecc560e6c",
+      "size": 7118,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ec9cbd09db103d834e2a0a227ea3002ecc560e6c"
+    },
+    {
+      "path": "tests/test_web_math_ui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8551d473e098952d4ed6798da72bfe8fac2da2db",
+      "size": 7356,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8551d473e098952d4ed6798da72bfe8fac2da2db"
+    },
+    {
+      "path": "tests/test_web_model_metadata.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "532a046c1b70fe5a534ff09f419b5230e0a44057",
+      "size": 13153,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/532a046c1b70fe5a534ff09f419b5230e0a44057"
+    },
+    {
+      "path": "tests/test_web_model_picker.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e9f4529682f379dfb3dff54ade382ddbd1f12df7",
+      "size": 15244,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/e9f4529682f379dfb3dff54ade382ddbd1f12df7"
+    },
+    {
+      "path": "tests/test_web_model_settings.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "589ca5ae84a88c61360c830863d7494c2ee94a7d",
+      "size": 32068,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/589ca5ae84a88c61360c830863d7494c2ee94a7d"
+    },
+    {
+      "path": "tests/test_web_no_project.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d006f1423a679b4362e7463b79b5935a74c077ec",
+      "size": 19140,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/d006f1423a679b4362e7463b79b5935a74c077ec"
+    },
+    {
+      "path": "tests/test_web_no_reasoning.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6e1193a6c20914e427b91abdc28302d441f74558",
+      "size": 4136,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6e1193a6c20914e427b91abdc28302d441f74558"
+    },
+    {
+      "path": "tests/test_web_notices.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8d8be6aa862bca082b4529cba3eea2053e9df5f8",
+      "size": 7216,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8d8be6aa862bca082b4529cba3eea2053e9df5f8"
+    },
+    {
+      "path": "tests/test_web_panels.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a4867628e9bd3e647f7839d2fb6278a03bc05e08",
+      "size": 5157,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a4867628e9bd3e647f7839d2fb6278a03bc05e08"
+    },
+    {
+      "path": "tests/test_web_polish.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4d921d331a546727ba711d109496469ac808a913",
+      "size": 38352,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/4d921d331a546727ba711d109496469ac808a913"
+    },
+    {
+      "path": "tests/test_web_preview.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dce7b7b26b5ee2e02cc4b99f318b0bb9bd421c50",
+      "size": 13793,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/dce7b7b26b5ee2e02cc4b99f318b0bb9bd421c50"
+    },
+    {
+      "path": "tests/test_web_progress.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57d694aacd1c85a80e88a8765ef571fa34411d42",
+      "size": 6879,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/57d694aacd1c85a80e88a8765ef571fa34411d42"
+    },
+    {
+      "path": "tests/test_web_retry.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a72dc3758174fc5c28b79dbb509c9d89d975f067",
+      "size": 6416,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a72dc3758174fc5c28b79dbb509c9d89d975f067"
+    },
+    {
+      "path": "tests/test_web_rewind_compatibility.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3ab8c6f9127d41181d89f6dad7119727f823b923",
+      "size": 5054,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3ab8c6f9127d41181d89f6dad7119727f823b923"
+    },
+    {
+      "path": "tests/test_web_sent_files.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "096ff978ee0bff9ea00f7e29b49b541c5e18475a",
+      "size": 9277,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/096ff978ee0bff9ea00f7e29b49b541c5e18475a"
+    },
+    {
+      "path": "tests/test_web_server_extras.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38871143d1a9a59982243f7453aabb05e07792ee",
+      "size": 13265,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/38871143d1a9a59982243f7453aabb05e07792ee"
+    },
+    {
+      "path": "tests/test_web_service_tier.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1bfe0b9804f86b59681f4aa147b6a4c2fd50d73b",
+      "size": 7936,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/1bfe0b9804f86b59681f4aa147b6a4c2fd50d73b"
+    },
+    {
+      "path": "tests/test_web_sessions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "56364f2de7c5cc03c9798acacdc3e8b78ff019b1",
+      "size": 1040,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/56364f2de7c5cc03c9798acacdc3e8b78ff019b1"
+    },
+    {
+      "path": "tests/test_web_snapshot_repositories.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ae5c11d753b0ad9f46eb68bd219e0013387dce3a",
+      "size": 4118,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/ae5c11d753b0ad9f46eb68bd219e0013387dce3a"
+    },
+    {
+      "path": "tests/test_web_storage.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b6b6e4f4127aed7fc9d9110e933ecb5d968f7b80",
+      "size": 851,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/b6b6e4f4127aed7fc9d9110e933ecb5d968f7b80"
+    },
+    {
+      "path": "tests/test_web_streamed_images.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dc62016e5a67ad616cd48645ab0c2ebcbbd7e678",
+      "size": 6498,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/dc62016e5a67ad616cd48645ab0c2ebcbbd7e678"
+    },
+    {
+      "path": "tests/test_web_suggestions.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a149f949cab616a79a6a9d0fc1e97638582bfcd8",
+      "size": 21002,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a149f949cab616a79a6a9d0fc1e97638582bfcd8"
+    },
+    {
+      "path": "tests/test_web_syntax.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0e74eaab4e46772fb759093973f15e8c88e385d7",
+      "size": 5139,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/0e74eaab4e46772fb759093973f15e8c88e385d7"
+    },
+    {
+      "path": "tests/test_web_timeline.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "46967f6fce0836ab72bb38569460a259c05dca7b",
+      "size": 12404,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/46967f6fce0836ab72bb38569460a259c05dca7b"
+    },
+    {
+      "path": "tests/test_web_toasts.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8434d528e5da4c3ecc9ef45d577740f8265b5a38",
+      "size": 6201,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/8434d528e5da4c3ecc9ef45d577740f8265b5a38"
+    },
+    {
+      "path": "tests/test_web_tool_titles.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2a0ba0ed8a6234c499de8be060b9054283b2e8b5",
+      "size": 6762,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/2a0ba0ed8a6234c499de8be060b9054283b2e8b5"
+    },
+    {
+      "path": "tests/test_web_ui.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "459724492a363a767c37098ac81a9f325cdcfd6e",
+      "size": 28081,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/459724492a363a767c37098ac81a9f325cdcfd6e"
+    },
+    {
+      "path": "tests/test_web_usage.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6448d08a958a65123ce0a03492434240c8ca8941",
+      "size": 5514,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/6448d08a958a65123ce0a03492434240c8ca8941"
+    },
+    {
+      "path": "tests/test_web_workbench.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a956d9dc3af1a9035b5fd39fab68b9ef2c3e1001",
+      "size": 23642,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/a956d9dc3af1a9035b5fd39fab68b9ef2c3e1001"
+    },
+    {
+      "path": "tests/test_workbench.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cef192169be8242d403a3b2271b871da0d66e7f4",
+      "size": 19956,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/cef192169be8242d403a3b2271b871da0d66e7f4"
+    },
+    {
+      "path": "tests/test_wrap.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "11b93f7a48f6e3e5871fe47b98b8cb1d5bb6eaea",
+      "size": 1746,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/11b93f7a48f6e3e5871fe47b98b8cb1d5bb6eaea"
+    },
+    {
+      "path": "tests/test_ws_proxy_ipv6.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "077ec0af34812b9a79c1e394f7875e2f8e2f519a",
+      "size": 1116,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/077ec0af34812b9a79c1e394f7875e2f8e2f519a"
+    },
+    {
+      "path": "tests/web_sessions.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "5e7637ce9780527f7075fa2263f0c4513ebc7e67",
+      "size": 16049,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/5e7637ce9780527f7075fa2263f0c4513ebc7e67"
+    },
+    {
+      "path": "tests/web_storage.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "19e3ecfca3114d92f2e23b645bfe348693a7b2e1",
+      "size": 6748,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/19e3ecfca3114d92f2e23b645bfe348693a7b2e1"
+    },
+    {
+      "path": "uv.lock",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3a66b54779dbe7c2d3a382ed04adc7f92d163e45",
+      "size": 138995,
+      "url": "https://api.github.com/repos/microsoft/FreeHand/git/blobs/3a66b54779dbe7c2d3a382ed04adc7f92d163e45"
+    }
+  ],
+  "truncated": false
+}

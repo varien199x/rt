@@ -1,0 +1,22 @@
+[package]
+name = "qwen4-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "qwen4-rt"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+qwen4-agent = { path = "../qwen4-agent" }
+qwen4-core = { path = "../qwen4-core" }
+qwen4-tui = { path = "../qwen4-tui" }
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+default = []
+cuda = ["qwen4-core/cuda"]
