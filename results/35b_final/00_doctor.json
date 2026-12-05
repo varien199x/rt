@@ -1,0 +1,10 @@
+{
+  "default_model": "/home/b4ph/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "llama_ref_worker": "/home/b4ph/bin/llama-ref-worker",
+  "llama_ref_worker_exists": true,
+  "model_exists": true,
+  "native_cuda_compiled": true,
+  "vram_total_mib": 32607,
+  "vram_used_mib": 4992
+}

@@ -1,0 +1,25 @@
+{
+  "condition": "B",
+  "condition_cfg": {
+    "backend": "llama-ref",
+    "harness": "freehand",
+    "cache_policy": "ordinary-prefix",
+    "meter": "basic"
+  },
+  "ckpt_budget_mb": 2048,
+  "ctx": 16384,
+  "attempts": 4,
+  "successes": 4,
+  "failed_attempts": 0,
+  "timed_out_attempts": 0,
+  "success_rate": 1.0,
+  "total_infer_s": 10.52,
+  "failed_infer_s": 0.0,
+  "total_ckpt_save_s": 0.0,
+  "total_ckpt_restore_s": 0.0,
+  "total_ipc_overhead_s": 0.042,
+  "total_wall_s": 38.046,
+  "infer_s_per_success": 2.63,
+  "wall_s_per_success": 9.512,
+  "raw_jsonl": "/mnt/c/Users/npitt/.gemini/antigravity/scratch/qwen4-freehand/results/35b_final/pilot_agent_B.jsonl"
+}

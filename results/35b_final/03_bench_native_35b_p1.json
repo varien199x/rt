@@ -1,0 +1,59 @@
+{
+  "backend": "rust-cuda-native",
+  "cold_warmup": {
+    "gen_tokens": 4,
+    "prompt_len": 16,
+    "ttft_ms": 2385.576166,
+    "wall_ms": 2912.090169
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "gpu_synced": true,
+  "load_time_ms": 18693.700807999998,
+  "runs": [
+    {
+      "decode_ms": 1280.4552199999998,
+      "decode_tok_per_s": 49.98222429051444,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 0.0,
+      "p50_itl_ms": 16.439592,
+      "p95_itl_ms": 18.065457,
+      "prefill_ms": 1846.613095,
+      "prefill_tok_per_s": 69.31609027715685,
+      "prompt_len": 128,
+      "ram_rss_bytes": 21290770432,
+      "ttft_ms": 1847.3789140000001,
+      "vram_used_bytes": 24023334912,
+      "wall_ms": 3128.061615
+    },
+    {
+      "decode_ms": 1187.003955,
+      "decode_tok_per_s": 53.91725927315887,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 0.0,
+      "p50_itl_ms": 18.566091999999998,
+      "p95_itl_ms": 19.257364,
+      "prefill_ms": 2503.015208,
+      "prefill_tok_per_s": 204.55329171136225,
+      "prompt_len": 512,
+      "ram_rss_bytes": 21290835968,
+      "ttft_ms": 2503.6566119999998,
+      "vram_used_bytes": 24023334912,
+      "wall_ms": 3690.8809539999997
+    },
+    {
+      "decode_ms": 2242.065948,
+      "decode_tok_per_s": 28.545101475311288,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 0.0,
+      "p50_itl_ms": 35.301038999999996,
+      "p95_itl_ms": 36.183038,
+      "prefill_ms": 10198.68999,
+      "prefill_tok_per_s": 200.81010423967206,
+      "prompt_len": 2048,
+      "ram_rss_bytes": 21290835968,
+      "ttft_ms": 10199.27642,
+      "vram_used_bytes": 24023334912,
+      "wall_ms": 12441.595502
+    }
+  ]
+}

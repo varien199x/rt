@@ -1,0 +1,8 @@
+
+running 3 tests
+test real_qwen4_248k_tokenizer_matches_hf_official_exact ... ok
+test real_qwen4_shard1_hparams_and_tokenizer ... ok
+test real_qwen4_248k_tokenizer_matches_pinned_llamacpp_exact ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+

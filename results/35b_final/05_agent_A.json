@@ -1,0 +1,25 @@
+{
+  "condition": "A",
+  "condition_cfg": {
+    "backend": "llama-ref",
+    "harness": "conventional",
+    "cache_policy": "ordinary-prefix",
+    "meter": "basic"
+  },
+  "ckpt_budget_mb": 2048,
+  "ctx": 16384,
+  "attempts": 20,
+  "successes": 20,
+  "failed_attempts": 0,
+  "timed_out_attempts": 0,
+  "success_rate": 1.0,
+  "total_infer_s": 94.853,
+  "failed_infer_s": 0.0,
+  "total_ckpt_save_s": 0.0,
+  "total_ckpt_restore_s": 0.0,
+  "total_ipc_overhead_s": 0.418,
+  "total_wall_s": 169.086,
+  "infer_s_per_success": 4.743,
+  "wall_s_per_success": 8.454,
+  "raw_jsonl": "/mnt/c/Users/npitt/.gemini/antigravity/scratch/qwen4-freehand/results/35b_final/05_agent_A.jsonl"
+}

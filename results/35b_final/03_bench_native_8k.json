@@ -1,0 +1,29 @@
+{
+  "backend": "rust-cuda-native",
+  "cold_warmup": {
+    "gen_tokens": 4,
+    "prompt_len": 16,
+    "ttft_ms": 2373.244639,
+    "wall_ms": 2884.27659
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "gpu_synced": true,
+  "load_time_ms": 13200.631633,
+  "runs": [
+    {
+      "decode_ms": 2640.775738,
+      "decode_tok_per_s": 24.23530293733712,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 0.0,
+      "p50_itl_ms": 35.772736,
+      "p95_itl_ms": 82.295687,
+      "prefill_ms": 42849.072492,
+      "prefill_tok_per_s": 191.18266799192588,
+      "prompt_len": 8192,
+      "ram_rss_bytes": 21292306432,
+      "ttft_ms": 42849.956695,
+      "vram_used_bytes": 23431938048,
+      "wall_ms": 45491.107763
+    }
+  ]
+}

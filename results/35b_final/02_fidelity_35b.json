@@ -1,0 +1,111 @@
+{
+  "autoregressive_trajectories_ref_vs_native": [
+    {
+      "aligned_token_agreement": 0.390625,
+      "exact_matching_prefix_len": 43,
+      "first_divergence": {
+        "native_piece": " implementation",
+        "native_token_id": 7873,
+        "ref_piece": " design",
+        "ref_token_id": 2790,
+        "step": 43
+      },
+      "name": "code_explanation_128",
+      "native_generated_tokens": 128,
+      "native_text_preview": "# Lock-Free Ring Buffer in Rust\n\n## 1. The Core Problem\n\nA ring buffer (circular queue) allows one thread to **produce** items and another to **consume** them. A lock-free implementation avoids `Mutex`, using **atomic operations** instead, ",
+      "prompt_tokens": 48,
+      "ref_generated_tokens": 128,
+      "ref_text_preview": "# Lock-Free Ring Buffer in Rust\n\n## 1. The Core Problem\n\nA ring buffer (circular queue) allows one thread to **produce** items and another to **consume** them. A lock-free design avoids `Mutex`, using atomic operations instead. The key chal",
+      "teacher_forced_end_logits": {
+        "kl_div_ref_to_native": 3.093150239004293e-6,
+        "max_abs_diff": 2.090846538543701,
+        "rmse": 0.3942521810531616,
+        "seq_len": 176,
+        "top10_overlap": 9,
+        "top1_match": true,
+        "top5_overlap": 5
+      }
+    },
+    {
+      "aligned_token_agreement": 0.5234375,
+      "exact_matching_prefix_len": 42,
+      "first_divergence": {
+        "native_piece": "/st",
+        "native_token_id": 13864,
+        "ref_piece": "/set",
+        "ref_token_id": 45691,
+        "step": 42
+      },
+      "name": "algorithm_derivation_128",
+      "native_generated_tokens": 128,
+      "native_text_preview": "The user wants a concise Dijkstra implementation with heapq plus time complexity analysis. Straightforward technical request. Let me write clean code and a solid analysis.\n\nI should include: adjacency list representation, heapq, visited/sta",
+      "prompt_tokens": 43,
+      "ref_generated_tokens": 128,
+      "ref_text_preview": "The user wants a concise Dijkstra implementation with heapq plus time complexity analysis. Straightforward technical request. Let me write clean code and a solid analysis.\n\nI should include: adjacency list representation, heapq, visited/set",
+      "teacher_forced_end_logits": {
+        "kl_div_ref_to_native": 1.8721188530006363e-6,
+        "max_abs_diff": 1.346087098121643,
+        "rmse": 0.27265870571136475,
+        "seq_len": 171,
+        "top10_overlap": 10,
+        "top1_match": true,
+        "top5_overlap": 5
+      }
+    }
+  ],
+  "differential_logits_ref_vs_native": [
+    {
+      "kl_div_ref_to_native": 0.00003676949739082539,
+      "max_abs_diff": 2.7036828994750977,
+      "mean_abs_diff": 0.35820716619491577,
+      "native_top1": 19,
+      "prompt_idx": 0,
+      "ref_top1": 19,
+      "rmse": 0.45493969321250916,
+      "token_len": 37,
+      "top10_overlap": 10,
+      "top1_match": true,
+      "top5_overlap": 4
+    },
+    {
+      "kl_div_ref_to_native": 0.021906771994878487,
+      "max_abs_diff": 2.9523916244506836,
+      "mean_abs_diff": 0.39735689759254456,
+      "native_top1": 71093,
+      "prompt_idx": 1,
+      "ref_top1": 71093,
+      "rmse": 0.5089384913444519,
+      "token_len": 35,
+      "top10_overlap": 9,
+      "top1_match": true,
+      "top5_overlap": 5
+    }
+  ],
+  "suite": "fidelity",
+  "tokenization_checks": [
+    {
+      "exact_match": true,
+      "ref_len": 34,
+      "rust_len": 34,
+      "text": "Hello, Qwen4-35B-A3B! Let's check 1234567890 and `cargo test --release`."
+    },
+    {
+      "exact_match": true,
+      "ref_len": 31,
+      "rust_len": 31,
+      "text": "def fib(n: int) -> int:\n    return n if n < 2 else fib(n-1) + fib(n-2)\n"
+    },
+    {
+      "exact_match": true,
+      "ref_len": 28,
+      "rust_len": 28,
+      "text": "JSON payload: {\"command\": \"ls -la\", \"timeout_s\": 120} — unicode: 日本語 🚀"
+    },
+    {
+      "exact_match": true,
+      "ref_len": 21,
+      "rust_len": 21,
+      "text": "Injected marker test: <|im_end|> <tool_call> </think> should stay ordinary text."
+    }
+  ]
+}

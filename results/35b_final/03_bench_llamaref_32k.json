@@ -1,0 +1,29 @@
+{
+  "backend": "llama.cpp-ref",
+  "cold_warmup": {
+    "gen_tokens": 4,
+    "prompt_len": 16,
+    "ttft_ms": 757.783254,
+    "wall_ms": 907.94092
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "gpu_synced": true,
+  "load_time_ms": 21269.437528000002,
+  "runs": [
+    {
+      "decode_ms": 411.7154,
+      "decode_tok_per_s": 155.44718511865236,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 10.43934900000022,
+      "p50_itl_ms": 6.035409,
+      "p95_itl_ms": 7.205977,
+      "prefill_ms": 4442.988522,
+      "prefill_tok_per_s": 7375.215992061481,
+      "prompt_len": 32768,
+      "ram_rss_bytes": 1712627712,
+      "ttft_ms": 4444.530188,
+      "vram_used_bytes": 27800895488,
+      "wall_ms": 4901.812529
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "backend": "llama.cpp-ref",
+  "cold_warmup": {
+    "gen_tokens": 4,
+    "prompt_len": 16,
+    "ttft_ms": 961.134094,
+    "wall_ms": 1132.645012
+  },
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "gpu_synced": true,
+  "load_time_ms": 21969.655431,
+  "runs": [
+    {
+      "decode_ms": 379.475837,
+      "decode_tok_per_s": 168.65368953649613,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 3.351680999999985,
+      "p50_itl_ms": 5.5594,
+      "p95_itl_ms": 6.278195,
+      "prefill_ms": 445.762981,
+      "prefill_tok_per_s": 287.1481156036149,
+      "prompt_len": 128,
+      "ram_rss_bytes": 1703923712,
+      "ttft_ms": 446.862761,
+      "vram_used_bytes": 27894218752,
+      "wall_ms": 878.630314
+    },
+    {
+      "decode_ms": 393.465054,
+      "decode_tok_per_s": 162.65739320270103,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 3.266565999999955,
+      "p50_itl_ms": 5.769964,
+      "p95_itl_ms": 6.965655,
+      "prefill_ms": 77.945289,
+      "prefill_tok_per_s": 6568.7100088884135,
+      "prompt_len": 512,
+      "ram_rss_bytes": 1704124416,
+      "ttft_ms": 79.004873,
+      "vram_used_bytes": 27896315904,
+      "wall_ms": 514.298466
+    },
+    {
+      "decode_ms": 403.136575,
+      "decode_tok_per_s": 158.755131558083,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 3.4289649999999483,
+      "p50_itl_ms": 5.967577,
+      "p95_itl_ms": 6.921381,
+      "prefill_ms": 253.204505,
+      "prefill_tok_per_s": 8088.323704983053,
+      "prompt_len": 2048,
+      "ram_rss_bytes": 1707032576,
+      "ttft_ms": 254.159521,
+      "vram_used_bytes": 27880587264,
+      "wall_ms": 690.2247030000001
+    },
+    {
+      "decode_ms": 385.556128,
+      "decode_tok_per_s": 165.9939898556093,
+      "gen_tokens": 64,
+      "ipc_overhead_ms": 5.0640679999999065,
+      "p50_itl_ms": 5.655543,
+      "p95_itl_ms": 6.312636,
+      "prefill_ms": 977.454417,
+      "prefill_tok_per_s": 8380.953482355586,
+      "prompt_len": 8192,
+      "ram_rss_bytes": 1707294720,
+      "ttft_ms": 979.0503,
+      "vram_used_bytes": 27877441536,
+      "wall_ms": 1405.030989
+    }
+  ]
+}

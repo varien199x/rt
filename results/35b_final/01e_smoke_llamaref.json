@@ -1,0 +1,45 @@
+{
+  "backend": "llama.cpp-ref",
+  "finish_reason": "stop",
+  "metrics": {
+    "backend": "llama.cpp-ref",
+    "cached_prefix_tokens": 0,
+    "checkpoint_count": 0,
+    "checkpoint_memory_bytes": 0,
+    "decode_ms": 49.89683,
+    "decode_tok_per_s": 20.04135332845794,
+    "generated_tokens": 1,
+    "inter_token_latencies_ms": [
+      49.950812
+    ],
+    "ipc_overhead_ms": 1.4670780000001287,
+    "newly_prefilled_tokens": 37,
+    "prefill_ms": 3885.959196,
+    "prefill_tok_per_s": 9.521458701389824,
+    "prompt_tokens": 37,
+    "ram_rss_bytes": 1654403072,
+    "replayed_tokens": 37,
+    "restore_ms": 0.0,
+    "ttft_ms": 3886.529715,
+    "vram_total_bytes": 34190917632,
+    "vram_used_bytes": 27222081536
+  },
+  "parsed": {
+    "content": "4",
+    "raw": "4",
+    "reasoning": "",
+    "tool_calls": []
+  },
+  "reconcile": {
+    "checkpoint_hit": false,
+    "common_prefix_tokens": 0,
+    "current_tokens": 37,
+    "fresh_prefill": true,
+    "previous_tokens": 0,
+    "replay_ms": 3885.959196,
+    "replayed_tokens": 37,
+    "restore_ms": 0.0,
+    "restored_checkpoint_tokens": 0
+  },
+  "text": "4"
+}

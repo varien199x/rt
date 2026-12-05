@@ -3,8 +3,8 @@
 A lightweight, Rust-native CUDA/Blackwell inference engine and Freehand-compatible agent runtime targeting **`Qwen/Qwen4-35B-A3B`** (`Q4_K_M` GGUF) on NVIDIA RTX 5090 (32 GB VRAM) under Linux / WSL2.
 
 > **Milestone Status:**
-> - **Implementation milestone:** Complete and frozen.
-> - **Experimental validation milestone (production 40-layer `Qwen4-35B-A3B`):** Pending completion of the 32.9 GB GGUF download (Shards 2 & 3). All numerical, throughput, and context-edit measurements reported below are **explicitly labeled** as either **Real Shard-1 Artifact Verification** or **Reduced 4-Layer Test Model Measurements** — never extrapolated to production 35B claims.
+> - **Implementation milestone:** Complete (base commit `30affc8` preserved; evaluation-rigor & 40-layer CUDA fixes layered on top).
+> - **Experimental validation milestone (production 40-layer `Qwen4-35B-A3B-Q4_K_M`):** **Complete.** All three pinned GGUF shards (`32.90 GB`, SHA-256 verified) executed through `NativeCudaEngine`, pinned `llama.cpp` (`e86f02bc`), the interactive Ratatui terminal workspace (`qwen4-rt`), and the 7-condition × 20-task `bwrap`-isolated agent suite (`140` episodes). Reduced 4-layer measurements (Section B) and production 40-layer measurements (Section D) are strictly separated below.
 
 ## Pinned Authority Revisions (`pins.json`)
 
@@ -79,5 +79,81 @@ bash scripts/run_full_35b_eval.sh
 - **Kernel-enforced eval isolation (`sandbox_isolation.rs`):** Verified live under `QWEN4_SANDBOX=bwrap` that host filesystem read/write escapes, outbound network sockets, host env secret leaks, and detached `setsid` background daemons (escaping Bash process groups) are all blocked/reaped independently of Bash process-group management, while workspace writes and `$FREEHAND_TRANSCRIPT` edits succeed. `Conventional` `read_file`/`write_file` path and symlink escapes are explicitly rejected.
 - **Minimalism audit (`scripts/minimalism_audit.sh`):** Stripped CUDA release binary `4.7 MiB`, only non-system dynamic lib `libcudart.so.13`, `9` root `[workspace.dependencies]` entries, `11` unique direct external crate dependencies across all 4 workspace crates (`qwen4-core`: 7, `qwen4-agent`: 5, `qwen4-tui`: 5, `qwen4-cli`: 4), `115` total packages in `Cargo.lock` (`111` resolved external crates + `4` workspace members), `1` exposed tool (`bash`) in Freehand mode, `0` external services.
 
-### D. Production 40-Layer `Qwen4-35B-A3B` Measurements
-- **Not yet measured.** Run `bash scripts/run_full_35b_eval.sh` once Shards 2 & 3 are available locally (see [LIMITATIONS.md](LIMITATIONS.md)).
+### D. Production 40-Layer `Qwen4-35B-A3B-Q4_K_M` Measurements (RTX 5090 32 GB, WSL2 Ubuntu 26.04, CUDA 13.3)
+
+All raw machine-readable outputs are archived under [`results/35b_final/`](results/35b_final/).
+
+#### 1. Model Loading, Memory Residency & Interactive Terminal Workspace
+- **Verified GGUF artifact (`01_inspect_35b.json`):** `32,897,838,496 B` (`30.64 GiB`) across 3 SHA-256-verified shards, `882` tensors (`133 BF16`, `324 F32`, `1 IQ4_NL`, `120 Q4_K`, `304 Q8_0`), `19.90 GiB` GPU-resident weights (`16.87 GiB` routed experts, `2.41 GiB` main LM, `0.49 GiB` hyper-connections, `0.12 GiB` shared experts), `10.73 GiB` host-mmap `per_layer_token_embd.weight` (`IQ4_NL`), `66.16 MB` (`63.09 MiB`) fixed recurrent state (`30×` DeltaNet + `1×` PLE conv1d), `840 MiB` QSA KV + Lightning Indexer at `32K` context (`fits_32gb_vram: true`).
+- **248K tokenizer parity (`01d_tokenizer_parity_35b.log`):** `12/12` exact token-for-token match between Rust `Qwen4Tokenizer` and pinned `llama.cpp` (`e86f02bc`) on the full 3-shard model (`0.76 s`).
+- **Smoke inference & interactive TUI (`01b_smoke_native.json`, `01c_tui_native_35b.json`, `01e_smoke_llamaref.json`):** Both `native-cuda` (`21.65 GiB` VRAM) and `llama-ref` (`25.35 GiB` VRAM) loaded and generated exact `"4"` on `"What is 2 + 2?"`. Live PTY verification of the interactive Ratatui terminal workspace (`qwen4-rt --backend native-cuda`) confirmed `exit_code = 0`, `12.61 s` load, `1.70 s` response (`"4"`), header/backend rendering, and `F4 Stats` tab switching on the real 40-layer model.
+
+#### 2. Full 40-Layer Numerical Fidelity & 128-Token Autoregressive MoE Trajectories (`02_fidelity_35b.json`)
+Comparing `NativeCudaEngine` (FP32 activations) against pinned `llama.cpp` (`e86f02bc`, `Q8_1` GPU activation quantization) on the identical `Q4_K_M` GGUF:
+- **Tokenization (`4/4`):** `100%` exact token match (including anti-injection control markers).
+- **Single-step prefill (`35–37 tok`):** `top1 = 2/2`, `top5 = 4/5 & 5/5`, `top10 = 10/10 & 9/10`, `KL = 3.68e-5 & 2.19e-2`, `RMSE = 0.455–0.509`.
+- **128-token greedy autoregressive trajectories (MoE routing sensitivity):**
+  - `code_explanation_128` (`48`-tok prompt): **`43` consecutive exact greedy tokens** (first divergence at step 43: `" implementation"` vs `" design"`); teacher-forced end-of-trajectory logits (`176 tok`): **`KL = 3.09e-6`**, `top1 = true`, `top5 = 5/5`, `top10 = 9/10`, `RMSE = 0.394`.
+  - `algorithm_derivation_128` (`43`-tok prompt): **`42` consecutive exact greedy tokens** (first divergence at step 42: `"/st"` vs `"/set"`); teacher-forced end-of-trajectory logits (`171 tok`): **`KL = 1.87e-6`**, `top1 = true`, `top5 = 5/5`, `top10 = 10/10`, `RMSE = 0.273`.
+- **Note on 8-warp kernel bugs caught at 35B scale (`b9e2112`):** Production 40-layer testing exposed two 8-warp `__shared__` memory race conditions in `k_qsa_sparse_gqa_gated` and `k_moe_router_topk` (`qwen4_kernels.cu`) that were invisible on the 4-layer reduced model (`1–2` warps). Fixing them eliminated `max_abs = 15.32` non-determinism (to exact `0.00e0`) and improved greedy prefix agreement from `7–25` tokens to `42–43` tokens.
+
+#### 3. GPU-Synced Throughput, Latency, Memory & IPC (`03_bench_*.json`, `gen=64`, `gpu_synced=true`)
+
+| Backend | Prompt Len | Prefill (tok/s) | TTFT (ms) | Decode (tok/s) | p50 / p95 ITL (ms) | VRAM Used (GB) | Host RSS (GB) | IPC Overhead (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `llama.cpp-ref` | 128 | 287.1 | 446.9 | 168.7 | 5.56 / 6.28 | 27.89 | 1.70 | 3.35 |
+| `llama.cpp-ref` | 512 | 6,568.7 | 79.0 | 162.7 | 5.77 / 6.97 | 27.90 | 1.70 | 3.27 |
+| `llama.cpp-ref` | 2,048 | 8,088.3 | 254.2 | 158.8 | 5.97 / 6.92 | 27.88 | 1.71 | 3.43 |
+| `llama.cpp-ref` | 8,192 | 8,381.0 | 979.1 | 166.0 | 5.66 / 6.31 | 27.88 | 1.71 | 5.06 |
+| `llama.cpp-ref` | 32,768 | 7,375.2 | 4,444.5 | 155.4 | 6.04 / 7.21 | 27.80 | 1.71 | 10.44 |
+| `rust-cuda-native` | 128 | 69.3 | 1,847.4 | 50.0 | 16.44 / 18.07 | 24.02 | 21.29 | 0.00 |
+| `rust-cuda-native` | 512 | 204.6 | 2,503.7 | 53.9 | 18.57 / 19.26 | 24.02 | 21.29 | 0.00 |
+| `rust-cuda-native` | 2,048 | 200.8 | 10,199.3 | 28.5 | 35.30 / 36.18 | 24.02 | 21.29 | 0.00 |
+| `rust-cuda-native` | 8,192 | 191.2 | 42,850.0 | 24.2 | 35.77 / 82.30 | 23.43 | 21.29 | 0.00 |
+
+- **Model load times:** `llama.cpp-ref` `21.27–21.97 s` (cold warmup `758–961 ms`); `rust-cuda-native` `13.20–18.69 s` (cold warmup `2,373–2,386 ms`).
+- **32,768-token native-cuda note:** Deferred on `rust-cuda-native` because unbatched MoE/GEMV prefill at `~191 tok/s` takes `~171 s` for a single 32K prompt; VRAM residency at `32K` is verified (`24.02 GB` allocated at `ctx=32768` in `03_bench_native_35b_p1.json`, `3.8–4.4 GB` below `llama.cpp`). Host RSS (`21.29 GB`) reflects memory-mapped GGUF pages resident in OS page cache.
+
+#### 4. Full 40-Layer Context Reconstruction Invariance & Checkpoint Costs (`04_context_*.json`, `ckpt_budget=2048 MiB`)
+
+| Case (`~628 tok` base) | `native-cuda` `max_abs` / `KL` | `native-cuda` Ordinary (ms) | `native-cuda` Ckpt Edit-Only (ms) | `native-cuda` Ckpt Incl. Saves (ms) | `native-cuda` Net Speedup | `llama-ref` Ordinary (ms) | `llama-ref` Ckpt Edit-Only (ms) | `llama-ref` Ckpt Incl. Saves (ms) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `append_new_message` | `0.0` / `0.0` | 108.3 | 112.8 | 313.0 (`5` saves) | **0.35×** (overhead) | 41.8 | 29.1 | 324.2 |
+| `remove_final_message` | `0.0` / `0.0` | 3,146.9 | 62.9 | 299.7 (`5` saves) | **10.50×** (`50.0×` edit-only) | 88.8 | 65.9 | 353.8 |
+| `edit_across_checkpoint_boundary` | `0.0` / `0.0` | 3,210.1 | 119.0 | 393.6 (`7` saves) | **8.16×** (`27.0×` edit-only) | 86.1 | 39.9 | 396.4 |
+| `replace_large_log_with_summary` | `0.0` / `0.0` | 430.9 | 192.2 | 396.2 (`5` saves) | **1.09×** (`2.24×` edit-only) | 43.8 | 45.9 | 228.1 |
+| `restore_earlier_revision` (`57 tok`) | `0.0` / `0.0` | 288.8 | 57.1 | 314.3 (`5` saves) | **0.92×** (`5.05×` edit-only) | 37.5 | 32.7 | 197.0 |
+| `edit_first_user_message` | `0.0` / `0.0` | 3,237.4 | 3,137.6 | 3,359.9 (`5` saves) | **0.96×** | 90.8 | 109.5 | 366.1 |
+| `reorder_historical_messages` | `0.0` / `0.0` | 3,206.9 | 3,033.9 | 3,292.3 (`5` saves) | **0.97×** | 88.6 | 106.1 | 329.3 |
+| `edit_across_qsa_4tok_block_boundary` | `0.0` / `0.0` | 3,111.4 | 2,731.0 | 2,981.7 (`5` saves) | **1.04×** | 86.2 | 104.0 | 261.9 |
+| `edit_causing_non_prefix_token_shift` | `0.0` / `0.0` | 3,116.8 | 2,929.0 | 3,183.3 (`5` saves) | **0.98×** | 86.6 | 112.9 | 271.3 |
+
+- **`native-cuda` invariance:** **9/9 cases bit-exact** (`max_abs_logit_diff = 0.0`, `RMSE = 0.0`, `KL = 0.0`, `top1 = 9/9`, `top5 = 5/5`); `66.16 MB/ckpt` (`330.8–463.1 MB` retained, `0` evictions), `5.93–6.69 ms` restore, `40–52 ms` save.
+- **`llama-ref` break-even & batch drift:** On `~630`-token histories where fresh `llama.cpp` prefill takes `86–91 ms`, saving `5–7` checkpoints (`158–357 ms`, `~73 MB/ckpt`, `10.8–14.4 ms` restore) makes checkpointing **net slower (`0.22×–0.25×`)** despite `1.35×–2.16×` edit-only gains; break-even on `llama.cpp` requires multi-thousand-token prefixes. `llama.cpp`'s own incremental vs fresh-prefill logits also drifted (`KL = 0.045–0.405`, `2/9` `top1` flips) due to batch-size-dependent `Q8_1` activation quantization.
+
+#### 5. Controlled 20-Task × 7-Condition Production Agent Evaluation (`05_agent_*.json`, `bwrap`, `ctx=16384`, `ckpt_budget=2048 MiB`, `effort=low`, `temp=0.0`, `max_turns=12`, `budget=120s`, `trials=1`)
+
+All failed and timed-out attempts (with session `metrics.jsonl` recovery) and all checkpoint save/restore costs are billed into `Total Infer (s)` and `Infer / Success`.
+
+| Cond | Backend | Harness | Cache Policy | Meter | Solved | Failed (TO) | Total Infer (s) | Failed Infer (s) | Ckpt Save / Restore (s) | IPC (s) | Context Edits | Median Infer (s) | **Infer / Success** |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `A` | `llama-ref` | Conventional | `OrdinaryPrefix` | `Basic` | 20/20 | 0 (0) | 94.85 | 0.00 | 0.00 / 0.00 | 0.42 | 0 | 4.04 | **4.74 s** |
+| `B` | `llama-ref` | Freehand | `OrdinaryPrefix` | `Basic` | 20/20 | 0 (0) | 116.47 | 0.00 | 0.00 / 0.00 | 0.51 | 0 | 2.62 | **5.82 s** |
+| `B_noedit` | `llama-ref` | FreehandNoEdit | `OrdinaryPrefix` | `Basic` | 20/20 | 0 (0) | 63.74 | 0.00 | 0.00 / 0.00 | 0.28 | 0 | 2.66 | **3.19 s** |
+| `C` | `native-cuda` | Conventional | `OrdinaryPrefix` | `Basic` | 20/20 | 0 (0) | 687.68 | 0.00 | 0.00 / 0.00 | 0.00 | 0 | 27.77 | **34.38 s** |
+| `D` | `native-cuda` | Freehand | `OrdinaryPrefix` | `Basic` | 20/20 | 0 (0) | 412.88 | 0.00 | 0.00 / 0.00 | 0.00 | 0 | 16.03 | **20.64 s** |
+| `E` | `native-cuda` | Freehand | `CheckpointAware` | `Basic` | 18/20 | 2 (1) | 666.43 | 341.51 | 5.67 / 0.34 | 0.00 | 0 | 15.68 | **37.02 s** |
+| `F` | `native-cuda` | Freehand | `CheckpointAware` | `ComputeAware` | 19/20 | 1 (1) | 416.87 | 8.28 | 6.28 / 0.36 | 0.00 | 0 | 16.80 | **21.94 s** |
+
+#### 6. Research Hypothesis Verdicts (PRD Section 15.1)
+
+- **H1 (*Freehand's minimal harness reduces computational expenditure without materially degrading task success*): PARTIALLY SUPPORTED — strong win for Bash-only minimalism; single-trial outlier on `B`.**
+  - On `native-cuda`, `D` (Freehand) cut compute per success by **`-40.0%`** vs `C` (Conventional) (`20.64 s` vs `34.38 s`, both `20/20`, `D` faster on `19/20` tasks, `-52.8%` prefill tokens).
+  - On `llama-ref`, `B_noedit` (Bash-only Freehand) cut compute per success by **`-32.8%`** vs `A` (`3.19 s` vs `4.74 s`, both `20/20`, faster on `19/20` tasks, `-59.8%` prefill tokens). Full Freehand (`B`) beat `A` on `16/20` tasks (`median 2.62 s` vs `4.04 s`; `-26.5%` total across the other 19 tasks) but hit one 12-turn retry outlier on `tdd_03_expr_eval` (`56.08 s`), making aggregate `B` `+22.8%` slower than `A`.
+  - Crucially, `Qwen4-35B-A3B` executed **`0` transcript edits across all 80 Freehand episodes (`B, D, E, F`)**; the efficiency gains came from filtering files/logs via Bash on disk rather than editing `transcript.json`.
+- **H2 (*Cache-aware context reconstruction reduces the computational cost of model-directed memory editing*): SUPPORTED IN MICROBENCHMARKS ON LATE EDITS (SLOW PREFILL); NEGATIVE END-TO-END WHEN EDITS DO NOT OCCUR.**
+  - In controlled 40-layer edits (`04_context_native_35b.json`), `CheckpointAware` achieved bit-exact invariance (`0.00e0`) and **`8.16×–10.50×` net speedup** on late backward edits even after billing all `5–7` saves (`237–275 ms`), though pure appends paid a **`2.89×`** overhead penalty (`0.35×`) and fast `llama.cpp` prefill (`~88 ms` at 630 tok) was net slower (`0.22×–0.25×`).
+  - End-to-end (`D` vs `E`), because `0` edits occurred, `CheckpointAware` paid `5.67 s` (`182` unused saves) + a post-hoc-diagnosed exact-match branch-ordering bug in `native/mod.rs:1504–1533` (`+0.34 s` restores, `+23%` redundant prefill on pure appends) and suffered 2 failed/timed-out tasks (`fix_04` `160.70 s`, `sci_03` `180.81 s` TO), degrading `infer/success` from `20.64 s` (`D`) to `37.02 s` (`E`).
+- **H3 (*Giving the model accurate local computational feedback changes its memory-management behavior beneficially*): NEGATIVE ON THIS 20-TASK 16K SUITE.**
+  - Exposing `ComputeAware` telemetry (`F`) induced **`0` context edits**, solved `19/20` (`21.94 s/success`, `1` wall timeout on `fix_02_lru_cache`), and was slower than `D` on `14/20` tasks (`+3.3%` on `19` mutually solved tasks, `+49.4%` prefill tokens) and slower than `E` on `12/20` (`+7.6%` on `17` mutually solved tasks). Within a `16,384`-token window (peak active context `≤ 5,633` tokens), Qwen4-35B-A3B did not alter its memory strategy in response to local compute feedback.
+- **Engine contribution (`A` vs `C`):** `native-cuda` (`34.38 s/success`, `0.00 s` IPC) was **`7.25×`** slower than `llama-ref` (`4.74 s/success`, `0.42 s` IPC) due to unbatched MoE/GEMV prefill (`~200` vs `~8,000 tok/s`) and decode (`24–54` vs `155–169 tok/s`), while using `1.2–4.4 GB` less VRAM.

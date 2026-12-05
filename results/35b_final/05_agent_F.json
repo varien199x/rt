@@ -1,0 +1,25 @@
+{
+  "condition": "F",
+  "condition_cfg": {
+    "backend": "native-cuda",
+    "harness": "freehand",
+    "cache_policy": "checkpoint-aware",
+    "meter": "compute-aware"
+  },
+  "ckpt_budget_mb": 2048,
+  "ctx": 16384,
+  "attempts": 20,
+  "successes": 19,
+  "failed_attempts": 1,
+  "timed_out_attempts": 1,
+  "success_rate": 0.95,
+  "total_infer_s": 416.87,
+  "failed_infer_s": 8.284,
+  "total_ckpt_save_s": 6.28,
+  "total_ckpt_restore_s": 0.359,
+  "total_ipc_overhead_s": 0.0,
+  "total_wall_s": 972.717,
+  "infer_s_per_success": 21.941,
+  "wall_s_per_success": 51.196,
+  "raw_jsonl": "/mnt/c/Users/npitt/.gemini/antigravity/scratch/qwen4-freehand/results/35b_final/05_agent_F.jsonl"
+}
