@@ -1,0 +1,39 @@
+{
+  "binary": "/home/b4ph/dist/qwen4-rt/qwen4-rt",
+  "cli_flags_omitted": [
+    "--backend",
+    "--cache-policy",
+    "--harness",
+    "--meter"
+  ],
+  "observed_runtime_config": [
+    [
+      "llama.cpp-ref",
+      "freehand-no-edit",
+      "ordinary-prefix",
+      "basic"
+    ]
+  ],
+  "ctx": 16384,
+  "attempts": 20,
+  "successes": 20,
+  "failed_attempts": 0,
+  "timed_out_attempts": 0,
+  "success_rate": 1.0,
+  "total_infer_s": 75.226,
+  "failed_infer_s": 0.0,
+  "total_ckpt_save_s": 0.0,
+  "total_ckpt_restore_s": 0.0,
+  "total_ipc_overhead_s": 0.324,
+  "total_wall_s": 238.285,
+  "infer_s_per_success": 3.761,
+  "wall_s_per_success": 11.914,
+  "reference_B_noedit": {
+    "successes": 20,
+    "total_infer_s": 63.739,
+    "infer_s_per_success": 3.187,
+    "total_ipc_overhead_s": 0.285,
+    "total_wall_s": 121.963
+  },
+  "raw_jsonl": "/mnt/c/Users/npitt/.gemini/antigravity/scratch/qwen4-freehand/results/dist_default/04_default_agent_20tasks.jsonl"
+}

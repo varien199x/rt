@@ -1,0 +1,45 @@
+{
+  "backend": "rust-cuda-native",
+  "finish_reason": "stop",
+  "metrics": {
+    "backend": "rust-cuda-native",
+    "cached_prefix_tokens": 0,
+    "checkpoint_count": 0,
+    "checkpoint_memory_bytes": 0,
+    "decode_ms": 33.117452,
+    "decode_tok_per_s": 30.19555973086335,
+    "generated_tokens": 1,
+    "inter_token_latencies_ms": [
+      33.11645
+    ],
+    "ipc_overhead_ms": 0.0,
+    "newly_prefilled_tokens": 37,
+    "prefill_ms": 483.861953,
+    "prefill_tok_per_s": 76.46809130289274,
+    "prompt_tokens": 37,
+    "ram_rss_bytes": 21266743296,
+    "replayed_tokens": 37,
+    "restore_ms": 0.0,
+    "ttft_ms": 494.027574,
+    "vram_total_bytes": 34162016256,
+    "vram_used_bytes": 28045987840
+  },
+  "parsed": {
+    "content": "4",
+    "raw": "4",
+    "reasoning": "",
+    "tool_calls": []
+  },
+  "reconcile": {
+    "checkpoint_hit": false,
+    "common_prefix_tokens": 0,
+    "current_tokens": 37,
+    "fresh_prefill": true,
+    "previous_tokens": 0,
+    "replay_ms": 483.861953,
+    "replayed_tokens": 37,
+    "restore_ms": 0.0,
+    "restored_checkpoint_tokens": 0
+  },
+  "text": "4"
+}

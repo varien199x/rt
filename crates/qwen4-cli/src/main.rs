@@ -20,7 +20,9 @@ use std::time::Instant;
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum CliBackend {
+    /// Default persistent llama.cpp stdio worker backend
     LlamaRef,
+    /// Experimental Rust-native CUDA/Blackwell backend
     NativeCuda,
 }
 
@@ -101,7 +103,7 @@ struct Cli {
     #[arg(short = 'm', long, global = true)]
     model: Option<PathBuf>,
 
-    /// Execution backend (explicitly distinguished in all outputs)
+    /// Execution backend (default: persistent llama-ref; experimental: native-cuda)
     #[arg(long, value_enum, default_value = "llama-ref", global = true)]
     backend: CliBackend,
 
@@ -113,8 +115,8 @@ struct Cli {
     #[arg(long, default_value_t = 2048, global = true)]
     ckpt_budget_mb: u64,
 
-    /// Cache / checkpoint reconciliation policy
-    #[arg(long, value_enum, default_value = "checkpoint-aware", global = true)]
+    /// Cache / checkpoint reconciliation policy (default: ordinary-prefix)
+    #[arg(long, value_enum, default_value = "ordinary-prefix", global = true)]
     cache_policy: CliCachePolicy,
 
     /// Reasoning effort
@@ -155,9 +157,9 @@ enum Commands {
         session: Option<PathBuf>,
         #[arg(long)]
         task: Option<String>,
-        #[arg(long, value_enum, default_value = "freehand")]
+        #[arg(long, value_enum, default_value = "freehand-no-edit")]
         harness: CliHarness,
-        #[arg(long, value_enum, default_value = "compute-aware")]
+        #[arg(long, value_enum, default_value = "basic")]
         meter: CliMeter,
         #[arg(long, default_value_t = 30)]
         max_turns: usize,
@@ -275,6 +277,8 @@ fn main() -> Result<()> {
             let opts = TuiOptions {
                 reasoning_effort: cli.effort.into(),
                 initial_mode: WorkspaceMode::Agent,
+                harness: HarnessMode::FreehandNoEdit,
+                meter_mode: MeterMode::Basic,
                 ..Default::default()
             };
             run_tui(engine, tokenizer, session, opts)
@@ -384,7 +388,9 @@ fn main() -> Result<()> {
                     parsed.and_then(|p| if p.reasoning.is_empty() { None } else { Some(p.reasoning) }),
                     Vec::new(),
                 ))?;
-                let _ = engine.save_checkpoint("chat_turn");
+                if engine.info().cache_policy == CachePolicy::CheckpointAware {
+                    let _ = engine.save_checkpoint("chat_turn");
+                }
                 eprintln!(
                     "[metrics] ttft={:.1}ms decode={:.1}t/s cached={} new={}",
                     res.metrics.ttft_ms,

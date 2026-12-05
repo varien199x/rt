@@ -42,7 +42,17 @@ bash scripts/build_llamacpp.sh
 # Download & verify pinned Qwen4-35B-A3B Q4_K_M shards (32.9 GB)
 bash scripts/download_model.sh
 
-# Run the complete prioritized 40-layer Qwen4-35B-A3B validation suite (once all 3 shards are present)
+# Package minimal self-contained stripped distribution (dist/qwen4-rt + llama-ref-worker + required libs)
+python3 scripts/package_dist.py --dist-dir dist
+
+# Run default practical configuration (llama-ref + FreehandNoEdit + OrdinaryPrefix + Basic)
+./dist/qwen4-rt
+./dist/qwen4-rt agent --workspace ./project --task "..."
+
+# Explicitly select the experimental Rust-native CUDA backend
+./dist/qwen4-rt --backend native-cuda agent --workspace ./project --task "..."
+
+# Run the complete prioritized 40-layer Qwen4-35B-A3B validation suite
 bash scripts/run_full_35b_eval.sh
 ```
 
@@ -157,3 +167,26 @@ All failed and timed-out attempts (with session `metrics.jsonl` recovery) and al
 - **H3 (*Giving the model accurate local computational feedback changes its memory-management behavior beneficially*): NEGATIVE ON THIS 20-TASK 16K SUITE.**
   - Exposing `ComputeAware` telemetry (`F`) induced **`0` context edits**, solved `19/20` (`21.94 s/success`, `1` wall timeout on `fix_02_lru_cache`), and was slower than `D` on `14/20` tasks (`+3.3%` on `19` mutually solved tasks, `+49.4%` prefill tokens) and slower than `E` on `12/20` (`+7.6%` on `17` mutually solved tasks). Within a `16,384`-token window (peak active context `≤ 5,633` tokens), Qwen4-35B-A3B did not alter its memory strategy in response to local compute feedback.
 - **Engine contribution (`A` vs `C`):** `native-cuda` (`34.38 s/success`, `0.00 s` IPC) was **`7.25×`** slower than `llama-ref` (`4.74 s/success`, `0.42 s` IPC) due to unbatched MoE/GEMV prefill (`~200` vs `~8,000 tok/s`) and decode (`24–54` vs `155–169 tok/s`), while using `1.2–4.4 GB` less VRAM.
+
+### E. Default Runtime Configuration & Minimal Distribution Footprint (`results/dist_default/`)
+
+`qwen4-cli` defaults to the practical winner from Section D (`--backend llama-ref`, `--harness freehand-no-edit`, `--cache-policy ordinary-prefix`, `--meter basic`), keeping `--backend native-cuda` explicitly selectable as an experimental backend and leaving `qwen4-tui`, Bash execution, the JSONL worker, and session management unchanged.
+
+#### 1. Self-Contained Stripped Distribution (`scripts/package_dist.py`, [`dist_footprint.json`](results/dist_default/dist_footprint.json))
+All non-system dependencies resolve strictly within `$ORIGIN/lib` (verified with `ldd` and unset `LD_LIBRARY_PATH`; no `llama-server`, `llama-cli`, `llama-bench`, HTTP libraries, or host `libcuda.so.1` bundled):
+
+| Component | Files | Unstripped | Stripped | Share |
+|---|---:|---:|---:|---:|
+| Rust runtime (`qwen4-rt`, TUI/CLI/Agent/JSONL + experimental `native-cuda`) | 1 | 4.69 MiB | **4.69 MiB** | 0.7% |
+| Persistent inference worker (`llama-ref-worker`) | 1 | 0.28 MiB | **0.23 MiB** | 0.04% |
+| `llama.cpp` / `ggml` shared libs (`libllama`, `libggml`, `-base`, `-cpu`, `-cuda`) | 5 | 96.29 MiB | **85.53 MiB** | 13.4% |
+| **Subtotal excluding CUDA runtime libs** | **7** | **101.26 MiB** | **90.45 MiB** | **14.2%** |
+| NVIDIA CUDA 13.3 runtime libs (`libcudart` 0.75 + `libcublas` 52.79 + `libcublasLt` 492.67 MiB) | 3 | 546.20 MiB | **546.20 MiB** | 85.8% |
+| **Complete distribution footprint (`10` files)** | **10** | **647.46 MiB** | **636.65 MiB** | **100%** |
+| Compressed archive (`.tar.gz`, level 6) | 1 | — | **450.75 MiB** | — |
+
+#### 2. Default-Execution Verification (`04_default_agent_20tasks.json`)
+Running packaged `dist/qwen4-rt agent` across all 20 `bwrap`-isolated tasks with `--backend`, `--cache-policy`, `--harness`, and `--meter` **omitted** confirmed runtime config `["llama.cpp-ref", "freehand-no-edit", "ordinary-prefix", "basic"]` and reproduced `B_noedit`:
+- **Solved:** `20/20` (`100%`, `0` failed, `0` timeouts; archived `B_noedit`: `20/20`).
+- **Inference compute:** `75.23 s` total / **`3.76 s/success`** (`0.00 s` checkpoint save/restore, `0.32 s` IPC; `9,014` generated tokens, `17,539` prefill tokens) vs archived `B_noedit` `63.74 s` / `3.19 s/success` (`0.28 s` IPC; `8,653` generated tokens, `18,021` prefill tokens) and Conventional `A` `94.85 s` / `4.74 s/success` (`-20.7%` vs `A`).
+- **Smoke checks (`01`–`03`, `05`):** Packaged `dist/qwen4-rt` verified for co-located `llama-ref-worker` discovery (`doctor`), default `llama.cpp-ref` inference (`"4"`), experimental `--backend native-cuda` inference (`"4"`), and interactive default TUI launch.
