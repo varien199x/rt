@@ -33,7 +33,7 @@ Some honest findings from 980+ sandboxed runs on an RTX 5090—including negativ
 - **Memory pressure (`-c 6144`):** Showing live token utilization (`C_freehand_ordinary`) hit **18/18 (100%)** at `8.96 s/success` vs Conventional auto-compaction's `15/18 (83.3%)` at `10.02 s/success`—without a single transcript rewrite (`0` edits).
 - **Checkpointing:** Our experimental Rust/CUDA Qwen4 backend achieves bit-exact `0.00e0` hybrid state reconstruction (`10.6×` net speedup on slow prefill), whereas on fast `llama.cpp` prefill (`~8.9k tok/s`), always-on checkpointing billed `15.91 s` in unused saves (`9.64 s/success`), so `OrdinaryPrefix` stays the default.
 
-Code, binaries, charts, and raw JSONL traces (MIT): https://github.com/outerheaven199X/rt
+Code, binaries, charts, and raw JSONL traces (MIT): https://github.com/varien199x/rt
 
 ---
 
@@ -49,4 +49,4 @@ What the data actually showed:
 - Above the threshold (`Qwen4-35B-A3B`), minimal Bash flipped the table: 179/180 (99.4%) vs 57/60 (95.0%) for Conventional 4-tool scaffolding
 - Under tight `-c 6144` memory pressure, compute-aware telemetry + `OrdinaryPrefix` hit 18/18 (100%) at 8.96 s/success—with 0 transcript rewrites, beating both auto-compaction (83.3%) and always-on checkpointing (15.9s unused save tax)
 
-Full writeup, binaries & raw JSONL dataset (MIT): https://github.com/outerheaven199X/rt
+Full writeup, binaries & raw JSONL dataset (MIT): https://github.com/varien199x/rt

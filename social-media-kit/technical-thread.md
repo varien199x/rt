@@ -36,5 +36,5 @@ Showing context pressure made the model write tighter shell filters without rewr
 **7/7** Exact hybrid recurrent+KV checkpointing *is* bit-exact (`0.00e0` logit diff, `10.6×` save-inclusive speedup on our experimental `--backend native-cuda`), but on fast `llama.cpp` prefill (`~8.9k tok/s`) saving snapshots costs more than re-prefilling short contexts—so `OrdinaryPrefix` stays the default and checkpointing stays opt-in.
 
 All release binaries, 10 dark/light charts, full writeup, and raw JSONL traces are MIT-licensed:
-- GitHub: https://github.com/outerheaven199X/rt
+- GitHub: https://github.com/varien199x/rt
 - Benchmark dataset (Hugging Face): https://huggingface.co/datasets/nikkikaelar/minimal-local-agent-benchmarks
