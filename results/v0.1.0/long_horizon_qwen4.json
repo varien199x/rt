@@ -1,0 +1,90 @@
+{
+  "suite": "long_horizon_memory_pressure",
+  "model": "$HOME/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+  "ctx": 6144,
+  "trials": 3,
+  "tasks_per_trial": 6,
+  "raw_jsonl": "./results/v0.1.0/long_horizon_qwen4.jsonl",
+  "conditions": {
+    "A_conventional": {
+      "condition": "A_conventional",
+      "cfg": {
+        "harness": "conventional",
+        "meter": "off",
+        "cache_policy": "ordinary-prefix"
+      },
+      "ctx": 6144,
+      "attempts": 18,
+      "successes": 15,
+      "success_rate": 0.8333,
+      "context_full_count": 2,
+      "timed_out_count": 0,
+      "total_context_edits": 3,
+      "total_infer_s": 150.26,
+      "total_ckpt_save_s": 0.0,
+      "total_ckpt_restore_s": 0.0,
+      "total_wall_s": 200.663,
+      "infer_s_per_success": 10.017
+    },
+    "B_noedit": {
+      "condition": "B_noedit",
+      "cfg": {
+        "harness": "freehand-no-edit",
+        "meter": "basic",
+        "cache_policy": "ordinary-prefix"
+      },
+      "ctx": 6144,
+      "attempts": 18,
+      "successes": 15,
+      "success_rate": 0.8333,
+      "context_full_count": 0,
+      "timed_out_count": 0,
+      "total_context_edits": 0,
+      "total_infer_s": 187.11,
+      "total_ckpt_save_s": 0.0,
+      "total_ckpt_restore_s": 0.0,
+      "total_wall_s": 238.085,
+      "infer_s_per_success": 12.474
+    },
+    "C_freehand_ordinary": {
+      "condition": "C_freehand_ordinary",
+      "cfg": {
+        "harness": "freehand",
+        "meter": "compute-aware",
+        "cache_policy": "ordinary-prefix"
+      },
+      "ctx": 6144,
+      "attempts": 18,
+      "successes": 18,
+      "success_rate": 1.0,
+      "context_full_count": 2,
+      "timed_out_count": 0,
+      "total_context_edits": 0,
+      "total_infer_s": 161.345,
+      "total_ckpt_save_s": 0.0,
+      "total_ckpt_restore_s": 0.0,
+      "total_wall_s": 211.905,
+      "infer_s_per_success": 8.964
+    },
+    "E_freehand_ckpt": {
+      "condition": "E_freehand_ckpt",
+      "cfg": {
+        "harness": "freehand",
+        "meter": "compute-aware",
+        "cache_policy": "checkpoint-aware"
+      },
+      "ctx": 6144,
+      "attempts": 18,
+      "successes": 16,
+      "success_rate": 0.8889,
+      "context_full_count": 0,
+      "timed_out_count": 0,
+      "total_context_edits": 0,
+      "total_infer_s": 154.3,
+      "total_ckpt_save_s": 15.911,
+      "total_ckpt_restore_s": 0.896,
+      "total_wall_s": 207.154,
+      "infer_s_per_success": 9.644
+    }
+  }
+}

@@ -200,11 +200,24 @@ impl NativeCudaEngine {
                 vram_total_bytes = cu_total;
             }
 
+            let model_name = gguf
+                .metadata
+                .get("general.name")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Qwen4-35B-A3B")
+                .to_string();
             let info = EngineInfo {
                 backend: BackendKind::NativeCuda,
                 model_path: model_path.display().to_string(),
+                model_name,
+                architecture: hp.architecture.clone(),
                 quant: "Q4_K_M".to_string(),
                 context_limit: ctx_size,
+                n_ctx_train: hp.context_length,
+                has_chat_template: true,
+                supports_tools: true,
+                supports_thinking: true,
+                supports_system_role: true,
                 load_time_ms,
                 gpu_name,
                 vram_total_bytes,
@@ -1474,6 +1487,41 @@ impl InferenceEngine for NativeCudaEngine {
         self.info.clone()
     }
 
+    fn tokenize_text(&mut self, text: &str, _parse_special: bool) -> Result<Option<Vec<u32>>> {
+        Ok(Some(self.tokenizer.encode_ordinary(text)?))
+    }
+
+    fn format_chat(
+        &mut self,
+        messages: &[crate::chat::ChatMessage],
+        tools: &[crate::chat::ToolSchema],
+        effort: crate::chat::ReasoningEffort,
+        preserve_thinking: bool,
+        add_generation_prompt: bool,
+    ) -> Result<Option<crate::engine::FormattedPrompt>> {
+        let tokens = self.tokenizer.encode_chat(
+            messages,
+            tools,
+            effort,
+            preserve_thinking,
+            add_generation_prompt,
+        )?;
+        Ok(Some(crate::engine::FormattedPrompt {
+            tokens,
+            additional_stops: Vec::new(),
+            format_name: "qwen4-native".to_string(),
+        }))
+    }
+
+    fn parse_chat_output(
+        &mut self,
+        raw: &str,
+        _token_ids: &[u32],
+        effort: crate::chat::ReasoningEffort,
+    ) -> Result<Option<crate::chat::ParsedAssistantOutput>> {
+        Ok(Some(crate::chat::parse_qwen4_output(raw, effort)?))
+    }
+
     fn reconcile_and_prefill(&mut self, tokens: &[u32]) -> Result<ReconcileReport> {
         let prev_len = self.state.active_tokens.len();
         let cur_len = tokens.len();
@@ -1501,8 +1549,8 @@ impl InferenceEngine for NativeCudaEngine {
                 }
             }
             CachePolicy::CheckpointAware => {
-                if common == prev_len && prev_len > 0 && cur_len > prev_len {
-                    // Pure append: reuse live state directly
+                if common == prev_len && prev_len > 0 && cur_len >= prev_len {
+                    // Pure append or exact match: reuse live state directly with zero rollback/replay
                     restored_pos = prev_len;
                 } else if let Some(ck_tokens_len) = self
                     .checkpoints
@@ -1528,8 +1576,6 @@ impl InferenceEngine for NativeCudaEngine {
                         self.state.clear()?;
                         fresh = true;
                     }
-                } else if common == prev_len && prev_len == cur_len && prev_len > 0 {
-                    restored_pos = cur_len;
                 } else {
                     self.state.clear()?;
                     fresh = true;

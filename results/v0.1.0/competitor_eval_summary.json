@@ -1,0 +1,42 @@
+{
+  "model_label": "Llama-3.1-8B-Instruct",
+  "model_path": "$HOME/models/Meta-Llama-3.1-8B-Instruct-GGUF/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+  "systems": [
+    {
+      "system": "rt",
+      "label": "rt v0.1.0\n(Minimal Bash)",
+      "attempts": 20,
+      "successes": 0,
+      "timed_out": 0,
+      "success_rate": 0.0,
+      "total_wall_s": 58.605,
+      "wall_s_per_success": null,
+      "total_infer_s": 29.046,
+      "infer_s_per_success": null
+    },
+    {
+      "system": "llama-agent",
+      "label": "llama-agent\n(C++ local)",
+      "attempts": 20,
+      "successes": 0,
+      "timed_out": 1,
+      "success_rate": 0.0,
+      "total_wall_s": 219.541,
+      "wall_s_per_success": null,
+      "total_infer_s": null,
+      "infer_s_per_success": null
+    },
+    {
+      "system": "ante",
+      "label": "Ante v0.4.2\n(Offline)",
+      "attempts": 20,
+      "successes": 3,
+      "timed_out": 1,
+      "success_rate": 0.15,
+      "total_wall_s": 402.026,
+      "wall_s_per_success": 134.009,
+      "total_infer_s": null,
+      "infer_s_per_success": null
+    }
+  ]
+}

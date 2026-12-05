@@ -176,6 +176,59 @@ pub fn run_agent_task(
     cancel: &Arc<AtomicBool>,
     observer: &mut dyn FnMut(AgentEvent),
 ) -> Result<AgentRunOutcome> {
+    run_agent_task_universal(engine, Some(tokenizer), session, task, cfg, cancel, observer)
+}
+
+fn encode_messages_with_engine(
+    engine: &mut dyn InferenceEngine,
+    fallback_tok: Option<&Qwen4Tokenizer>,
+    messages: &[ChatMessage],
+    tools: &[ToolSchema],
+    effort: ReasoningEffort,
+    preserve_thinking: bool,
+    add_generation_prompt: bool,
+) -> Result<Vec<u32>> {
+    if let Some(fmt) = engine.format_chat(
+        messages,
+        tools,
+        effort,
+        preserve_thinking,
+        add_generation_prompt,
+    )? {
+        if add_generation_prompt {
+            engine.set_stop_strings(fmt.additional_stops);
+        }
+        return Ok(fmt.tokens);
+    }
+    let tok = fallback_tok.ok_or_else(|| {
+        anyhow::anyhow!("backend does not support format_chat and no fallback tokenizer was provided")
+    })?;
+    tok.encode_chat(messages, tools, effort, preserve_thinking, add_generation_prompt)
+}
+
+fn count_text_tokens(
+    engine: &mut dyn InferenceEngine,
+    fallback_tok: Option<&Qwen4Tokenizer>,
+    text: &str,
+) -> Result<usize> {
+    if let Some(ids) = engine.tokenize_text(text, false)? {
+        return Ok(ids.len());
+    }
+    if let Some(tok) = fallback_tok {
+        return Ok(tok.encode_ordinary(text)?.len());
+    }
+    Ok(text.split_whitespace().count())
+}
+
+pub fn run_agent_task_universal(
+    engine: &mut dyn InferenceEngine,
+    fallback_tok: Option<&Qwen4Tokenizer>,
+    session: &mut SessionStore,
+    task: &str,
+    cfg: &AgentConfig,
+    cancel: &Arc<AtomicBool>,
+    observer: &mut dyn FnMut(AgentEvent),
+) -> Result<AgentRunOutcome> {
     let tools: Vec<ToolSchema> = match cfg.harness {
         HarnessMode::Freehand | HarnessMode::FreehandNoEdit => vec![bash_tool_schema()],
         HarnessMode::Conventional => conventional_tool_schemas(),
@@ -191,7 +244,7 @@ pub fn run_agent_task(
         HarnessMode::Conventional => conventional_system_prompt(&session.workspace_dir),
     };
 
-    let prompt_system_tokens = tokenizer.encode_ordinary(&sys_prompt)?.len();
+    let prompt_system_tokens = count_text_tokens(engine, fallback_tok, &sys_prompt)?;
 
     if session.messages().is_empty() {
         session.push_message(ChatMessage::system(sys_prompt))?;
@@ -300,7 +353,9 @@ pub fn run_agent_task(
 
         // Conventional baseline automatic threshold compaction at 75% context window
         if cfg.harness == HarnessMode::Conventional {
-            let cur_toks = tokenizer.encode_chat(
+            let cur_toks = encode_messages_with_engine(
+                engine,
+                fallback_tok,
                 session.messages(),
                 &tools,
                 cfg.reasoning_effort,
@@ -328,8 +383,10 @@ pub fn run_agent_task(
             }
         }
 
-        // Step 2: Apply exact model-native chat template + tokenizer
-        let prompt_tokens = tokenizer.encode_chat(
+        // Step 2: Apply exact model-native chat template + tokenizer (delegated to engine)
+        let prompt_tokens = encode_messages_with_engine(
+            engine,
+            fallback_tok,
             session.messages(),
             &tools,
             cfg.reasoning_effort,
@@ -364,7 +421,9 @@ pub fn run_agent_task(
             && engine.info().cache_policy == qwen4_core::engine::CachePolicy::CheckpointAware;
         let mut boundary_rec: Option<qwen4_core::engine::ReconcileReport> = None;
         if use_checkpoints {
-            let boundary_toks = tokenizer.encode_chat(
+            let boundary_toks = encode_messages_with_engine(
+                engine,
+                fallback_tok,
                 session.messages(),
                 &tools,
                 cfg.reasoning_effort,
@@ -434,8 +493,17 @@ pub fn run_agent_task(
             "meter": meter,
         }))?;
 
-        // Step 4: Parse native Qwen4 reasoning & tool calls
-        let parsed = match parse_qwen4_output(&gen_res.text, cfg.reasoning_effort) {
+        // Step 4: Parse model-native reasoning & tool calls (via upstream llama.cpp or fallback)
+        let parsed_res = match engine.parse_chat_output(
+            &gen_res.text,
+            &gen_res.generated_token_ids,
+            cfg.reasoning_effort,
+        ) {
+            Ok(Some(p)) => Ok(p),
+            Ok(None) => parse_qwen4_output(&gen_res.text, cfg.reasoning_effort),
+            Err(e) => Err(e),
+        };
+        let parsed = match parsed_res {
             Ok(p) => p,
             Err(parse_err) => {
                 // Recoverable structured error for malformed tool calls (PRD Section 9.3)
@@ -542,7 +610,9 @@ pub fn run_agent_task(
                     TranscriptCheck::Edited { proposed, .. } => {
                         session.commit(proposed)?;
                         // Reconcile immediately to measure exact replay cost for this edit
-                        let new_toks = tokenizer.encode_chat(
+                        let new_toks = encode_messages_with_engine(
+                            engine,
+                            fallback_tok,
                             session.messages(),
                             &tools,
                             cfg.reasoning_effort,
@@ -595,7 +665,9 @@ pub fn run_agent_task(
 
         // Save natural boundary checkpoint after tool results are appended (CheckpointAware only)
         if use_checkpoints {
-            let next_toks = tokenizer.encode_chat(
+            let next_toks = encode_messages_with_engine(
+                engine,
+                fallback_tok,
                 session.messages(),
                 &tools,
                 cfg.reasoning_effort,

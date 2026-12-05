@@ -1,0 +1,299 @@
+{
+  "profile": "lite",
+  "dist_dir": "$HOME/dist-v0.1.0/rt-lite",
+  "file_count": 11,
+  "notices": [
+    {
+      "file": "LICENSE",
+      "bytes": 1072,
+      "sha256": "d0756b73d8897cab54c74aeb0e3f62bb41f8b41aac521db27a71a6b567ce0888"
+    },
+    {
+      "file": "THIRD_PARTY_NOTICES",
+      "bytes": 3719,
+      "sha256": "b8c5bc4c35395cbfd0732e66fdc6664755d1f70501e1173b77c7b8f039ce8704"
+    }
+  ],
+  "cuda_resolution": "host environment (/usr/local/cuda/lib64 + ld.so.cache)",
+  "launcher": {
+    "file": "rt",
+    "bytes": 2196,
+    "sha256": "b81a7f6c906f3d506cc728ec071e0d36706a3a266ece57da78b98081991b44d2",
+    "compat_symlink": "qwen4-rt -> rt"
+  },
+  "executables": [
+    {
+      "file": "bin/rt-bin",
+      "bytes_before_strip": 5182624,
+      "bytes_after_strip": 5182624,
+      "mib_after_strip": 4.943,
+      "sha256": "891ca515adaffe229ad2a720d787ca8052789b88c431ac0a68225af69b05023a",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/../lib:/usr/local/cuda/lib64]"
+      ]
+    },
+    {
+      "file": "bin/llama-ref-worker",
+      "bytes_before_strip": 440272,
+      "bytes_after_strip": 346488,
+      "mib_after_strip": 0.33,
+      "sha256": "dd2bc5e97b8d7282a9e034ebe891aa0dd0827a3116bcc1f706adddb5d5fbbf2b",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN/../lib:/usr/local/cuda/lib64]"
+      ]
+    }
+  ],
+  "llama_runtime_libs": [
+    {
+      "file": "lib/libllama.so.1",
+      "source": "$HOME/build/llama.cpp-cuda/bin/libllama.so.1.1.1",
+      "bytes_before_strip": 6217680,
+      "bytes_after_strip": 5370416,
+      "mib_after_strip": 5.122,
+      "sha256": "db778546642571d791b17c73db6177b4dae88173200cac2034c5f7656a6d4c46",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN:/usr/local/cuda/lib64]"
+      ]
+    },
+    {
+      "file": "lib/libllama-common.so.1",
+      "source": "$HOME/build/llama.cpp-cuda/bin/libllama-common.so.1.1.1",
+      "bytes_before_strip": 7531424,
+      "bytes_after_strip": 6029112,
+      "mib_after_strip": 5.75,
+      "sha256": "4233545f03340990e169fcbebcbd7ab3b57ccda2e0f270bcb10f7c639fcf97ff",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN:/usr/local/cuda/lib64]"
+      ]
+    },
+    {
+      "file": "lib/libggml.so.1",
+      "source": "$HOME/build/llama.cpp-cuda/bin/libggml.so.1.2.0",
+      "bytes_before_strip": 59552,
+      "bytes_after_strip": 51888,
+      "mib_after_strip": 0.049,
+      "sha256": "42a71f6eb57639ebffdce20907cb50a758f96f8372833707a4e3cbcc3f9d7d0e",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN:/usr/local/cuda/lib64]"
+      ]
+    },
+    {
+      "file": "lib/libggml-base.so.1",
+      "source": "$HOME/build/llama.cpp-cuda/bin/libggml-base.so.1.2.0",
+      "bytes_before_strip": 1008736,
+      "bytes_after_strip": 931920,
+      "mib_after_strip": 0.889,
+      "sha256": "7cc0339f205932e778c075811445a9656b7b9931aca7e52dee7fd4159e00cea3",
+      "runpath": []
+    },
+    {
+      "file": "lib/libggml-cpu.so.1",
+      "source": "$HOME/build/llama.cpp-cuda/bin/libggml-cpu.so.1.2.0",
+      "bytes_before_strip": 1716368,
+      "bytes_after_strip": 1616008,
+      "mib_after_strip": 1.541,
+      "sha256": "65545c6178585b766d0770efd33f483b216a4563a7b0733f1fecb758104c3721",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN:/usr/local/cuda/lib64]"
+      ]
+    },
+    {
+      "file": "lib/libggml-cuda.so.1",
+      "source": "$HOME/build/llama.cpp-cuda/bin/libggml-cuda.so.1.2.0",
+      "bytes_before_strip": 91963800,
+      "bytes_after_strip": 81716008,
+      "mib_after_strip": 77.93,
+      "sha256": "41cd38a00a46003248e3fdcfc2475779bfa257fe9f1530e5f98e895b11f63adc",
+      "runpath": [
+        "0x000000000000001d (RUNPATH)            Library runpath: [$ORIGIN:/usr/local/cuda/lib64]"
+      ]
+    }
+  ],
+  "cuda_runtime_libs": [],
+  "totals": {
+    "application_launcher_bytes": 2196,
+    "application_rt_bin_bytes": 5182624,
+    "application_rt_bin_mib": 4.943,
+    "application_worker_bytes": 346488,
+    "application_worker_mib": 0.33,
+    "application_total_bytes": 5529112,
+    "application_total_mib": 5.273,
+    "application_incl_launcher_bytes": 5531308,
+    "under_10mb_cap": true,
+    "llama_ggml_libs_bytes": 95715352,
+    "llama_ggml_libs_mib": 91.281,
+    "cuda_runtime_libs_bytes": 0,
+    "cuda_runtime_libs_mib": 0.0,
+    "distribution_unstripped_bytes": 114122652,
+    "distribution_unstripped_mib": 108.84,
+    "distribution_stripped_bytes": 101246660,
+    "distribution_stripped_mib": 96.56,
+    "tar_gz_bytes": 64726886,
+    "tar_gz_mib": 61.73,
+    "tar_gz_sha256": "d4f4fdf915c272ecc8257f8fcd03609b07783d53f84ee59734cd247533eafcc2"
+  },
+  "ldd_verification": {
+    "rt_bin": [
+      {
+        "soname": "libcudart.so.13",
+        "path": "/usr/local/cuda-13.3/targets/x86_64-linux/lib/libcudart.so.13.3.29",
+        "bundled": false
+      },
+      {
+        "soname": "libstdc++.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.35",
+        "bundled": false
+      },
+      {
+        "soname": "libgcc_s.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "bundled": false
+      },
+      {
+        "soname": "libm.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "bundled": false
+      },
+      {
+        "soname": "libc.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "bundled": false
+      },
+      {
+        "soname": "libdl.so.2",
+        "path": "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+        "bundled": false
+      },
+      {
+        "soname": "libpthread.so.0",
+        "path": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+        "bundled": false
+      },
+      {
+        "soname": "librt.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/librt.so.1",
+        "bundled": false
+      }
+    ],
+    "llama_ref_worker": [
+      {
+        "soname": "libllama-common.so.1",
+        "path": "$HOME/dist-v0.1.0/rt-lite/lib/libllama-common.so.1",
+        "bundled": true
+      },
+      {
+        "soname": "libllama.so.1",
+        "path": "$HOME/dist-v0.1.0/rt-lite/lib/libllama.so.1",
+        "bundled": true
+      },
+      {
+        "soname": "libstdc++.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.35",
+        "bundled": false
+      },
+      {
+        "soname": "libm.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+        "bundled": false
+      },
+      {
+        "soname": "libgcc_s.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+        "bundled": false
+      },
+      {
+        "soname": "libc.so.6",
+        "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+        "bundled": false
+      },
+      {
+        "soname": "libssl.so.3",
+        "path": "/usr/lib/x86_64-linux-gnu/libssl.so.3",
+        "bundled": false
+      },
+      {
+        "soname": "libcrypto.so.3",
+        "path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+        "bundled": false
+      },
+      {
+        "soname": "libggml.so.1",
+        "path": "$HOME/dist-v0.1.0/rt-lite/lib/libggml.so.1",
+        "bundled": true
+      },
+      {
+        "soname": "libggml-base.so.1",
+        "path": "$HOME/dist-v0.1.0/rt-lite/lib/libggml-base.so.1",
+        "bundled": true
+      },
+      {
+        "soname": "libz.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+        "bundled": false
+      },
+      {
+        "soname": "libzstd.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+        "bundled": false
+      },
+      {
+        "soname": "libggml-cpu.so.1",
+        "path": "$HOME/dist-v0.1.0/rt-lite/lib/libggml-cpu.so.1",
+        "bundled": true
+      },
+      {
+        "soname": "libggml-cuda.so.1",
+        "path": "$HOME/dist-v0.1.0/rt-lite/lib/libggml-cuda.so.1",
+        "bundled": true
+      },
+      {
+        "soname": "libgomp.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/libgomp.so.1.0.0",
+        "bundled": false
+      },
+      {
+        "soname": "libcudart.so.13",
+        "path": "/usr/local/cuda-13.3/targets/x86_64-linux/lib/libcudart.so.13.3.29",
+        "bundled": false
+      },
+      {
+        "soname": "libcublas.so.13",
+        "path": "/usr/local/cuda-13.3/targets/x86_64-linux/lib/libcublas.so.13.6.0.2",
+        "bundled": false
+      },
+      {
+        "soname": "libcublasLt.so.13",
+        "path": "/usr/local/cuda-13.3/targets/x86_64-linux/lib/libcublasLt.so.13.6.0.2",
+        "bundled": false
+      },
+      {
+        "soname": "libcuda.so.1",
+        "path": "/usr/lib/wsl/lib/libcuda.so.1",
+        "bundled": false
+      },
+      {
+        "soname": "libdl.so.2",
+        "path": "/usr/lib/x86_64-linux-gnu/libdl.so.2",
+        "bundled": false
+      },
+      {
+        "soname": "libpthread.so.0",
+        "path": "/usr/lib/x86_64-linux-gnu/libpthread.so.0",
+        "bundled": false
+      },
+      {
+        "soname": "librt.so.1",
+        "path": "/usr/lib/x86_64-linux-gnu/librt.so.1",
+        "bundled": false
+      }
+    ]
+  },
+  "excluded_artifacts": [
+    "llama-server (not built/packaged)",
+    "llama-cli / llama-completion / llama-bench (not packaged)",
+    "libcurl / HTTP libraries (not linked)",
+    "libcuda.so.1 (host NVIDIA driver stub; never bundled)",
+    "GGUF model weights (stored separately)",
+    "libcudart/libcublas/libcublasLt (resolved from host CUDA runtime)"
+  ]
+}

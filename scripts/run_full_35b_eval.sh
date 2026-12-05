@@ -6,11 +6,11 @@
 #   bash scripts/run_full_35b_eval.sh [MODEL_DIR] [OUT_DIR] [TRIALS]
 set -euo pipefail
 
-REPO="/mnt/c/Users/npitt/.gemini/antigravity/scratch/qwen4-freehand"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
 MODEL_DIR="${1:-$HOME/models/Qwen4-35B-A3B-GGUF}"
 OUT_DIR="${2:-$REPO/results/qwen4_35b_$(date +%Y%m%d_%H%M%S)}"
 TRIALS="${3:-3}"
-BIN="/home/b4ph/.cache/qwen4-rt-target/release/qwen4-rt"
+BIN="${RT_BIN:-${CARGO_TARGET_DIR:-$HOME/.cache/qwen4-rt-target}/release/rt-bin}"
 SHARD1="$MODEL_DIR/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf"
 
 mkdir -p "$OUT_DIR"
@@ -52,7 +52,7 @@ fi
 
 echo "=== [1/5] Full 40-layer numerical fidelity & 248K tokenizer parity vs pinned llama.cpp ==="
 source "$HOME/.cargo/env"
-(cd "$REPO" && CARGO_TARGET_DIR=/home/b4ph/.cache/qwen4-rt-target \
+(cd "$REPO" && CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$HOME/.cache/qwen4-rt-target}" \
   cargo test -p qwen4-core --features cuda --test tokenizer_and_context -- --nocapture) \
   | tee "$OUT_DIR/02_tokenizer_parity_35b.log"
 "$BIN" -m "$SHARD1" --ctx 32768 eval --suite fidelity --out "$OUT_DIR/02_fidelity_35b.json"

@@ -11,12 +11,18 @@ use qwen4_core::engine::{
 use qwen4_core::gguf::GgufModel;
 use qwen4_core::tokenizer::{Qwen4Tokenizer, longest_common_prefix};
 use std::collections::VecDeque;
-use std::path::Path;
+use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
-const SHARD1_PATH: &str =
-    "/home/b4ph/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf";
+fn qwen4_shard1_path() -> PathBuf {
+    std::env::var_os("RT_TEST_QWEN4_MODEL")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()))
+                .join("models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf")
+        })
+}
 
 struct ScriptedEngine {
     replies: VecDeque<String>,
@@ -43,8 +49,15 @@ impl InferenceEngine for ScriptedEngine {
         EngineInfo {
             backend: BackendKind::NativeCuda,
             model_path: "scripted-test".into(),
+            model_name: "scripted-test".into(),
+            architecture: "qwen4exp".into(),
             quant: "Q4_K_M".into(),
             context_limit: 32768,
+            n_ctx_train: 32768,
+            has_chat_template: true,
+            supports_tools: true,
+            supports_thinking: true,
+            supports_system_role: true,
             load_time_ms: 1.0,
             gpu_name: "Test".into(),
             vram_total_bytes: 32 * 1024 * 1024 * 1024,
@@ -171,7 +184,8 @@ impl InferenceEngine for ScriptedEngine {
 
 #[test]
 fn freehand_loop_bash_transcript_edit_and_rollback() {
-    let p = Path::new(SHARD1_PATH);
+    let p_buf = qwen4_shard1_path();
+    let p = p_buf.as_path();
     if !p.is_file() {
         return;
     }

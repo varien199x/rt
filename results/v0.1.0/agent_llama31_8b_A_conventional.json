@@ -1,0 +1,25 @@
+{
+  "condition": "A",
+  "condition_cfg": {
+    "backend": "llama-ref",
+    "harness": "conventional",
+    "cache_policy": "ordinary-prefix",
+    "meter": "basic"
+  },
+  "ckpt_budget_mb": 2048,
+  "ctx": 16384,
+  "attempts": 60,
+  "successes": 3,
+  "failed_attempts": 57,
+  "timed_out_attempts": 0,
+  "success_rate": 0.05,
+  "total_infer_s": 1034.811,
+  "failed_infer_s": 1031.092,
+  "total_ckpt_save_s": 0.0,
+  "total_ckpt_restore_s": 0.0,
+  "total_ipc_overhead_s": 5.993,
+  "total_wall_s": 1153.622,
+  "infer_s_per_success": 344.937,
+  "wall_s_per_success": 384.541,
+  "raw_jsonl": "./results/v0.1.0/agent_llama31_8b_A_conventional.jsonl"
+}

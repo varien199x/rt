@@ -1,3 +1,4 @@
+use crate::chat::{ChatMessage, ParsedAssistantOutput, ReasoningEffort, ToolSchema};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::AtomicBool;
@@ -111,17 +112,44 @@ pub struct GenerateResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct FormattedPrompt {
+    pub tokens: Vec<u32>,
+    #[serde(default)]
+    pub additional_stops: Vec<String>,
+    #[serde(default)]
+    pub format_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EngineInfo {
     pub backend: BackendKind,
     pub model_path: String,
+    #[serde(default)]
+    pub model_name: String,
+    #[serde(default)]
+    pub architecture: String,
     pub quant: String,
     pub context_limit: usize,
+    #[serde(default)]
+    pub n_ctx_train: usize,
+    #[serde(default)]
+    pub has_chat_template: bool,
+    #[serde(default)]
+    pub supports_tools: bool,
+    #[serde(default)]
+    pub supports_thinking: bool,
+    #[serde(default = "default_true")]
+    pub supports_system_role: bool,
     pub load_time_ms: f64,
     pub gpu_name: String,
     pub vram_total_bytes: u64,
     pub vram_used_bytes: u64,
     pub checkpoint_budget_bytes: u64,
     pub cache_policy: CachePolicy,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -141,6 +169,36 @@ pub struct CheckpointSummary {
 /// Core local inference runtime trait implemented by both `LlamaRefEngine` and `NativeCudaEngine`.
 pub trait InferenceEngine: Send {
     fn info(&self) -> EngineInfo;
+
+    /// Optional backend-native tokenization (delegated to `llama.cpp` for model-agnostic execution).
+    fn tokenize_text(&mut self, _text: &str, _parse_special: bool) -> Result<Option<Vec<u32>>> {
+        Ok(None)
+    }
+
+    /// Optional backend-native chat template application with anti-injection tokenization.
+    fn format_chat(
+        &mut self,
+        _messages: &[ChatMessage],
+        _tools: &[ToolSchema],
+        _effort: ReasoningEffort,
+        _preserve_thinking: bool,
+        _add_generation_prompt: bool,
+    ) -> Result<Option<FormattedPrompt>> {
+        Ok(None)
+    }
+
+    /// Optional backend-native output parsing (reasoning + tool calls via upstream `llama.cpp`).
+    fn parse_chat_output(
+        &mut self,
+        _raw: &str,
+        _token_ids: &[u32],
+        _effort: ReasoningEffort,
+    ) -> Result<Option<ParsedAssistantOutput>> {
+        Ok(None)
+    }
+
+    /// Sets additional stop strings (e.g. template-derived stops) for the next `generate` call.
+    fn set_stop_strings(&mut self, _stops: Vec<String>) {}
 
     /// Reconciles active inference state to `tokens`, restoring from a checkpoint when valid,
     /// and prefilling any remaining suffix. Leaves logits ready for the final token in `tokens`.
@@ -172,24 +230,27 @@ pub trait InferenceEngine: Send {
     fn set_cache_policy(&mut self, policy: CachePolicy);
 }
 
-/// Queries live RTX 5090 VRAM usage via `nvidia-smi` (non-intrusive, never called per-token).
+/// Queries live GPU VRAM usage via `nvidia-smi` (non-intrusive, never called per-token).
 pub fn query_gpu_memory() -> (String, u64, u64) {
-    let out = std::process::Command::new("nvidia-smi")
-        .args([
-            "--query-gpu=name,memory.used,memory.total",
-            "--format=csv,noheader,nounits",
-        ])
-        .output();
-    if let Ok(o) = out {
-        if o.status.success() {
-            let s = String::from_utf8_lossy(&o.stdout);
-            if let Some(line) = s.lines().next() {
-                let parts: Vec<&str> = line.split(',').map(|p| p.trim()).collect();
-                if parts.len() >= 3 {
-                    let name = parts[0].to_string();
-                    let used = parts[1].parse::<u64>().unwrap_or(0) * 1024 * 1024;
-                    let total = parts[2].parse::<u64>().unwrap_or(0) * 1024 * 1024;
-                    return (name, used, total);
+    let candidates = ["nvidia-smi", "/usr/bin/nvidia-smi", "/usr/lib/wsl/lib/nvidia-smi"];
+    for bin in candidates {
+        let out = std::process::Command::new(bin)
+            .args([
+                "--query-gpu=name,memory.used,memory.total",
+                "--format=csv,noheader,nounits",
+            ])
+            .output();
+        if let Ok(o) = out {
+            if o.status.success() {
+                let s = String::from_utf8_lossy(&o.stdout);
+                if let Some(line) = s.lines().next() {
+                    let parts: Vec<&str> = line.split(',').map(|p| p.trim()).collect();
+                    if parts.len() >= 3 {
+                        let name = parts[0].to_string();
+                        let used = parts[1].parse::<u64>().unwrap_or(0) * 1024 * 1024;
+                        let total = parts[2].parse::<u64>().unwrap_or(0) * 1024 * 1024;
+                        return (name, used, total);
+                    }
                 }
             }
         }

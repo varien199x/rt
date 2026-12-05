@@ -1,0 +1,25 @@
+{
+  "condition": "B_noedit",
+  "condition_cfg": {
+    "backend": "llama-ref",
+    "harness": "freehand-no-edit",
+    "cache_policy": "ordinary-prefix",
+    "meter": "basic"
+  },
+  "ckpt_budget_mb": 2048,
+  "ctx": 32768,
+  "attempts": 60,
+  "successes": 59,
+  "failed_attempts": 1,
+  "timed_out_attempts": 0,
+  "success_rate": 0.9833333333333333,
+  "total_infer_s": 307.0,
+  "failed_infer_s": 8.781,
+  "total_ckpt_save_s": 0.0,
+  "total_ckpt_restore_s": 0.0,
+  "total_ipc_overhead_s": 1.686,
+  "total_wall_s": 594.77,
+  "infer_s_per_success": 5.203,
+  "wall_s_per_success": 10.081,
+  "raw_jsonl": "./results/v0.1.0/agent_qwen4_B_noedit.jsonl"
+}

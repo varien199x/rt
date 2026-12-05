@@ -1,0 +1,14 @@
+{
+  "system": "rt",
+  "model": "$HOME/models/Meta-Llama-3.1-8B-Instruct-GGUF/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+  "trials": 1,
+  "attempts": 20,
+  "successes": 0,
+  "timed_out": 0,
+  "success_rate": 0.0,
+  "total_wall_s": 58.605,
+  "wall_s_per_success": null,
+  "total_infer_s": 29.046,
+  "infer_s_per_success": null,
+  "raw_jsonl": "./results/v0.1.0/comp_llama31_rt.jsonl"
+}

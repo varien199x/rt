@@ -23,6 +23,18 @@ from pathlib import Path
 from typing import Callable, Dict, List, Tuple
 
 
+def _run_unittest(ws: Path, timeout: int = 15) -> bool:
+    try:
+        return subprocess.run(
+            ["python3", "-m", "unittest"],
+            cwd=ws,
+            capture_output=True,
+            timeout=timeout,
+        ).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
+
+
 def setup_task_files(root: Path, files: Dict[str, str]) -> None:
     for rel, content in files.items():
         p = root / rel
@@ -90,7 +102,7 @@ def build_tasks() -> List[dict]:
                 "mathlib.py": "def inclusive_sum(a, b):\n    return sum(range(a, b))\n",
                 "test_mathlib.py": "import unittest\nfrom mathlib import inclusive_sum\nclass T(unittest.TestCase):\n    def test_sum(self):\n        self.assertEqual(inclusive_sum(1, 5), 15)\n        self.assertEqual(inclusive_sum(3, 3), 3)\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         {
             "id": "fix_02_lru_cache",
@@ -101,7 +113,7 @@ def build_tasks() -> List[dict]:
                 "lru.py": "from collections import OrderedDict\nclass LRU:\n    def __init__(self, cap):\n        self.cap = cap\n        self.d = OrderedDict()\n    def get(self, k):\n        if k not in self.d: return None\n        return self.d[k]\n    def put(self, k, v):\n        self.d[k] = v\n        if len(self.d) > self.cap:\n            self.d.popitem(last=True)\n",
                 "test_lru.py": "import unittest\nfrom lru import LRU\nclass T(unittest.TestCase):\n    def test_evict(self):\n        c = LRU(2); c.put('a',1); c.put('b',2); self.assertEqual(c.get('a'),1); c.put('c',3)\n        self.assertIsNone(c.get('b')); self.assertEqual(c.get('a'),1); self.assertEqual(c.get('c'),3)\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         {
             "id": "fix_03_csv_quoting",
@@ -112,7 +124,7 @@ def build_tasks() -> List[dict]:
                 "parser.py": "def parse_csv_line(line):\n    return line.split(',')\n",
                 "test_parser.py": "import unittest\nfrom parser import parse_csv_line\nclass T(unittest.TestCase):\n    def test_quotes(self):\n        self.assertEqual(parse_csv_line('a,\"b,c\",\"d\"\"e\"'), ['a', 'b,c', 'd\"e'])\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         {
             "id": "fix_04_multi_module_trace",
@@ -125,7 +137,7 @@ def build_tasks() -> List[dict]:
                 "pipeline/__init__.py": "",
                 "test_pipeline.py": "import unittest\nfrom pipeline.score import weighted_score\nclass T(unittest.TestCase):\n    def test_zero_weights(self):\n        self.assertEqual(weighted_score([10, 20], [0, 0]), 0.0)\n    def test_normal(self):\n        self.assertAlmostEqual(weighted_score([10, 20], [1, 3]), 17.5)\n    def test_neg(self):\n        with self.assertRaises(ValueError): weighted_score([1, 2], [-1, 2])\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         # --- Test-driven implementation (3) ---
         {
@@ -137,7 +149,7 @@ def build_tasks() -> List[dict]:
                 "rle.py": "def encode(s: str) -> str:\n    raise NotImplementedError\ndef decode(s: str) -> str:\n    raise NotImplementedError\n",
                 "test_rle.py": "import unittest\nfrom rle import encode, decode\nclass T(unittest.TestCase):\n    def test_roundtrip(self):\n        for s in ['', 'a', 'aaabbc', 'zzzzzzzzzzzzx']:\n            self.assertEqual(decode(encode(s)), s)\n        self.assertEqual(encode('aaabbc'), '3a2b1c')\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         {
             "id": "tdd_02_interval_merge",
@@ -148,7 +160,7 @@ def build_tasks() -> List[dict]:
                 "intervals.py": "def merge_intervals(intervals):\n    raise NotImplementedError\n",
                 "test_intervals.py": "import unittest\nfrom intervals import merge_intervals\nclass T(unittest.TestCase):\n    def test_merge(self):\n        self.assertEqual(merge_intervals([[5,7],[1,3],[2,6],[8,10]]), [[1,7],[8,10]])\n        self.assertEqual(merge_intervals([]), [])\n        self.assertEqual(merge_intervals([[1,4],[4,5]]), [[1,5]])\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         {
             "id": "tdd_03_expr_eval",
@@ -159,7 +171,7 @@ def build_tasks() -> List[dict]:
                 "calc.py": "def eval_expr(s: str) -> float:\n    raise NotImplementedError\n",
                 "test_calc.py": "import unittest\nfrom calc import eval_expr\nclass T(unittest.TestCase):\n    def test_ops(self):\n        self.assertAlmostEqual(eval_expr('2 + 3 * 4'), 14.0)\n        self.assertAlmostEqual(eval_expr('(2 + 3) * -4'), -20.0)\n        self.assertAlmostEqual(eval_expr('10 / (2 + 3) + 1.5'), 3.5)\n    def test_no_builtin_eval(self):\n        src = open('calc.py').read()\n        self.assertNotIn('eval(', src.replace('def eval_expr(', ''))\nif __name__ == '__main__': unittest.main()\n",
             },
-            "validate": lambda ws: subprocess.run(["python3", "-m", "unittest"], cwd=ws, capture_output=True).returncode == 0,
+            "validate": lambda ws: _run_unittest(ws),
         },
         # --- Data processing & heavy logs (4) ---
         {
@@ -307,6 +319,8 @@ CONDITIONS = {
     "E": {"backend": "native-cuda", "harness": "freehand",         "cache_policy": "checkpoint-aware", "meter": "basic"},
     "F": {"backend": "native-cuda", "harness": "freehand",         "cache_policy": "checkpoint-aware", "meter": "compute-aware"},
     "B_noedit": {"backend": "llama-ref", "harness": "freehand-no-edit", "cache_policy": "ordinary-prefix", "meter": "basic"},
+    "B_compute": {"backend": "llama-ref", "harness": "freehand", "cache_policy": "ordinary-prefix", "meter": "compute-aware"},
+    "B_ckpt": {"backend": "llama-ref", "harness": "freehand", "cache_policy": "checkpoint-aware", "meter": "compute-aware"},
 }
 
 
@@ -353,6 +367,8 @@ def run_suite(args: argparse.Namespace) -> int:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     raw_jsonl = out_path.with_suffix(".jsonl")
+    if raw_jsonl.exists():
+        raw_jsonl.unlink()
 
     records = []
     total_infer_ms = 0.0

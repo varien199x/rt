@@ -1,7 +1,7 @@
 import urllib.request
 import os
 
-OUT = r"C:\Users\npitt\.gemini\antigravity\scratch\qwen4-freehand\ground_truth"
+OUT = os.path.dirname(os.path.abspath(__file__))
 LLAMA_SHA = "e86f02bcd58974baba75cc1f404486c0c7c7a111"
 FH_SHA = "a60d2bf0c0f1d26d81b2767942be0ee86b394fa9"
 

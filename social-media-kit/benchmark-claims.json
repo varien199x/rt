@@ -1,0 +1,124 @@
+{
+  "release": "v0.1.0",
+  "claims": [
+    {
+      "id": "app_executables_bytes",
+      "claim": "Combined stripped application executables (rt-bin + llama-ref-worker) = 5.273 MiB (5,529,112 bytes), strictly under 10 MB",
+      "source_file": "results/v0.1.0/footprint_lite.json",
+      "json_path": "totals.application_total_bytes",
+      "value": 5529112
+    },
+    {
+      "id": "lite_dist_unpacked_mib",
+      "claim": "Complete lite CUDA distribution = 96.56 MiB unpacked / 61.73 MiB .tar.gz (excludes external model weights)",
+      "source_file": "results/v0.1.0/footprint_lite.json",
+      "json_path": "totals.distribution_stripped_mib",
+      "value": 96.56
+    },
+    {
+      "id": "standalone_dist_unpacked_mib",
+      "claim": "Complete standalone bundled-CUDA distribution = 642.76 MiB unpacked / 453.14 MiB .tar.gz",
+      "source_file": "results/v0.1.0/footprint_standalone.json",
+      "json_path": "totals.distribution_stripped_mib",
+      "value": 642.76
+    },
+    {
+      "id": "qwen4_decode_tps",
+      "claim": "Qwen4-35B-A3B Q4_K_M decode on RTX 5090 via rt lite = 179.5 tok/s (p50 ITL = 5.33 ms, IPC = 2.69 ms)",
+      "source_file": "results/v0.1.0/bench_qwen4_35b.json",
+      "json_path": "rt_lite.summary_by_len.128.decode_tok_per_s.median",
+      "value": 179.52
+    },
+    {
+      "id": "cross_model_binary_invariance",
+      "claim": "6 distinct model families verified through identical unchanged binaries (rt-bin sha256=891ca515adaffe22...)",
+      "source_file": "results/v0.1.0/cross_model_matrix.json",
+      "json_path": "unchanged_binary_verified",
+      "value": true
+    },
+    {
+      "id": "qwen4_agent_A_conventional",
+      "claim": "Qwen4-35B-A3B A_conventional: 57/60 (95.0%) pass rate, 4.525 s/success",
+      "source_file": "results/v0.1.0/agent_qwen4_A_conventional.json",
+      "json_path": "infer_s_per_success",
+      "value": 4.525
+    },
+    {
+      "id": "qwen4_agent_B_noedit",
+      "claim": "Qwen4-35B-A3B B_noedit: 59/60 (98.3%) pass rate, 5.203 s/success",
+      "source_file": "results/v0.1.0/agent_qwen4_B_noedit.json",
+      "json_path": "infer_s_per_success",
+      "value": 5.203
+    },
+    {
+      "id": "qwen4_agent_B_freehand",
+      "claim": "Qwen4-35B-A3B B_freehand: 60/60 (100.0%) pass rate, 4.651 s/success",
+      "source_file": "results/v0.1.0/agent_qwen4_B_freehand.json",
+      "json_path": "infer_s_per_success",
+      "value": 4.651
+    },
+    {
+      "id": "qwen4_agent_B_compute",
+      "claim": "Qwen4-35B-A3B B_compute: 60/60 (100.0%) pass rate, 4.558 s/success",
+      "source_file": "results/v0.1.0/agent_qwen4_B_compute.json",
+      "json_path": "infer_s_per_success",
+      "value": 4.558
+    },
+    {
+      "id": "competitor_rt",
+      "claim": "Head-to-head (Llama-3.1-8B-Instruct) rt: 0/20 (0.0%), wall_s_per_success=None",
+      "source_file": "results/v0.1.0/competitor_eval_summary.json",
+      "json_path": "systems[rt].success_rate",
+      "value": 0.0
+    },
+    {
+      "id": "competitor_llama-agent",
+      "claim": "Head-to-head (Llama-3.1-8B-Instruct) llama-agent: 0/20 (0.0%), wall_s_per_success=None",
+      "source_file": "results/v0.1.0/competitor_eval_summary.json",
+      "json_path": "systems[llama-agent].success_rate",
+      "value": 0.0
+    },
+    {
+      "id": "competitor_ante",
+      "claim": "Head-to-head (Llama-3.1-8B-Instruct) ante: 3/20 (15.0%), wall_s_per_success=134.009",
+      "source_file": "results/v0.1.0/competitor_eval_summary.json",
+      "json_path": "systems[ante].success_rate",
+      "value": 0.15
+    },
+    {
+      "id": "native_cuda_exact_invariance",
+      "claim": "Post-fix 40-layer native-cuda context reconstruction max abs logit diff across all 9 cases = 0.00e+00",
+      "source_file": "results/v0.1.0/context_postfix_native_cuda.json",
+      "json_path": "cases[*].max_abs_logit_diff",
+      "value": 0.0
+    },
+    {
+      "id": "long_horizon_A_conventional",
+      "claim": "Long-horizon (-c 6144) A_conventional: 15/18 (83.3%), infer_s_per_success=10.017, edits=3",
+      "source_file": "results/v0.1.0/long_horizon_qwen4.json",
+      "json_path": "conditions.A_conventional.infer_s_per_success",
+      "value": 10.017
+    },
+    {
+      "id": "long_horizon_B_noedit",
+      "claim": "Long-horizon (-c 6144) B_noedit: 15/18 (83.3%), infer_s_per_success=12.474, edits=0",
+      "source_file": "results/v0.1.0/long_horizon_qwen4.json",
+      "json_path": "conditions.B_noedit.infer_s_per_success",
+      "value": 12.474
+    },
+    {
+      "id": "long_horizon_C_freehand_ordinary",
+      "claim": "Long-horizon (-c 6144) C_freehand_ordinary: 18/18 (100.0%), infer_s_per_success=8.964, edits=0",
+      "source_file": "results/v0.1.0/long_horizon_qwen4.json",
+      "json_path": "conditions.C_freehand_ordinary.infer_s_per_success",
+      "value": 8.964
+    },
+    {
+      "id": "long_horizon_E_freehand_ckpt",
+      "claim": "Long-horizon (-c 6144) E_freehand_ckpt: 16/18 (88.9%), infer_s_per_success=9.644, edits=0",
+      "source_file": "results/v0.1.0/long_horizon_qwen4.json",
+      "json_path": "conditions.E_freehand_ckpt.infer_s_per_success",
+      "value": 9.644
+    }
+  ]
+}

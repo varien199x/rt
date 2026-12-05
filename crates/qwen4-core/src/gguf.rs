@@ -265,6 +265,31 @@ pub struct Qwen4HParams {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct ModelSummary {
+    pub architecture: String,
+    pub model_name: String,
+    pub quant: String,
+    pub gguf_version: u32,
+    pub shard_count: usize,
+    pub tensor_count: usize,
+    pub total_gguf_bytes: u64,
+    pub vocab_size: usize,
+    pub context_length: usize,
+    pub n_layer: usize,
+    pub n_embd: usize,
+    pub n_head: usize,
+    pub n_head_kv: usize,
+    pub head_dim: usize,
+    pub n_expert: usize,
+    pub n_expert_used: usize,
+    pub has_chat_template: bool,
+    pub native_cuda_supported: bool,
+    pub estimated_kv_bytes_at_32k: u64,
+    pub estimated_vram_at_32k_bytes: u64,
+    pub tensor_type_counts: HashMap<String, usize>,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct MemoryFootprintReport {
     pub total_gguf_bytes: u64,
     pub main_lm_bytes: u64,
@@ -552,6 +577,120 @@ impl GgufModel {
             .get("general.architecture")
             .and_then(MetadataValue::as_str)
             .context("missing general.architecture in GGUF")
+    }
+
+    /// Model-agnostic GGUF metadata summary (works across Llama, Mistral, Gemma, DeepSeek, Qwen, GPT-OSS, etc.).
+    pub fn model_summary(&self) -> Result<ModelSummary> {
+        let arch = self.architecture()?.to_string();
+        let k = |suffix: &str| format!("{arch}.{suffix}");
+        let model_name = self
+            .metadata
+            .get("general.name")
+            .and_then(MetadataValue::as_str)
+            .map(|s| s.to_string())
+            .unwrap_or_else(|| {
+                self.shard_paths
+                    .first()
+                    .and_then(|p| p.file_stem())
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(&arch)
+                    .to_string()
+            });
+        let file_type = self
+            .metadata
+            .get("general.file_type")
+            .and_then(MetadataValue::as_u32);
+        let quant = file_type_label(file_type).unwrap_or_else(|| {
+            // Infer from filename or dominant tensor type
+            let fname = self
+                .shard_paths
+                .first()
+                .and_then(|p| p.file_name())
+                .and_then(|s| s.to_str())
+                .unwrap_or("");
+            for q in ["MXFP4", "Q4_K_M", "Q4_K_S", "Q5_K_M", "Q6_K", "Q8_0", "IQ4_XS", "F16", "BF16"] {
+                if fname.to_ascii_uppercase().contains(q) {
+                    return q.to_string();
+                }
+            }
+            "GGUF".to_string()
+        });
+
+        let n_layer = self.get_u32(&k("block_count")).unwrap_or(0) as usize;
+        let n_embd = self.get_u32(&k("embedding_length")).unwrap_or(0) as usize;
+        let context_length = self.get_u32(&k("context_length")).unwrap_or(32768) as usize;
+        let n_head = self.get_u32(&k("attention.head_count")).unwrap_or(0) as usize;
+        let n_head_kv = self
+            .get_u32(&k("attention.head_count_kv"))
+            .unwrap_or(n_head as u32) as usize;
+        let head_dim = self
+            .get_u32(&k("attention.key_length"))
+            .unwrap_or_else(|_| if n_head > 0 { (n_embd / n_head) as u32 } else { 0 })
+            as usize;
+        let n_expert = self.get_u32(&k("expert_count")).unwrap_or(0) as usize;
+        let n_expert_used = self.get_u32(&k("expert_used_count")).unwrap_or(0) as usize;
+        let vocab_size = self
+            .metadata
+            .get("tokenizer.ggml.tokens")
+            .and_then(MetadataValue::as_array)
+            .map(|a| a.len())
+            .or_else(|| {
+                self.tensors
+                    .get("token_embd.weight")
+                    .and_then(|t| t.dims.get(1).copied())
+                    .map(|v| v as usize)
+            })
+            .unwrap_or(0);
+        let has_chat_template = self
+            .metadata
+            .get("tokenizer.chat_template")
+            .and_then(MetadataValue::as_str)
+            .map(|s| !s.trim().is_empty())
+            .unwrap_or(false);
+        let total_gguf_bytes: u64 = self.mmaps.iter().map(|m| m.len() as u64).sum();
+        let mut tensor_type_counts: HashMap<String, usize> = HashMap::new();
+        for t in self.tensors.values() {
+            *tensor_type_counts
+                .entry(format!("{:?}", t.ggml_type))
+                .or_insert(0) += 1;
+        }
+        let native_cuda_supported = arch == "qwen4exp" || arch == "qwen4_moe";
+        let (estimated_kv_bytes_at_32k, estimated_vram_at_32k_bytes) = if native_cuda_supported {
+            if let Ok(mem) = self.memory_footprint() {
+                (mem.qsa_kv_and_indexer_bytes_at_32k + mem.recurrent_state_bytes, mem.estimated_vram_at_32k_bytes)
+            } else {
+                (0, total_gguf_bytes)
+            }
+        } else {
+            let ctx = 32_768u64.min(context_length.max(1) as u64);
+            let kv = (n_layer as u64) * 2 * ctx * (n_head_kv * head_dim) as u64 * 2;
+            let scratch = 512 * 1024 * 1024u64;
+            (kv, total_gguf_bytes + kv + scratch)
+        };
+
+        Ok(ModelSummary {
+            architecture: arch,
+            model_name,
+            quant,
+            gguf_version: self.version,
+            shard_count: self.shard_paths.len(),
+            tensor_count: self.tensors.len(),
+            total_gguf_bytes,
+            vocab_size,
+            context_length,
+            n_layer,
+            n_embd,
+            n_head,
+            n_head_kv,
+            head_dim,
+            n_expert,
+            n_expert_used,
+            has_chat_template,
+            native_cuda_supported,
+            estimated_kv_bytes_at_32k,
+            estimated_vram_at_32k_bytes,
+            tensor_type_counts,
+        })
     }
 
     pub fn qwen4_hparams(&self) -> Result<Qwen4HParams> {
@@ -857,4 +996,44 @@ impl GgufModel {
             tensor_type_counts: type_counts,
         })
     }
+}
+
+fn file_type_label(ft: Option<u32>) -> Option<String> {
+    let s = match ft? {
+        0 => "F32",
+        1 => "F16",
+        2 => "Q4_0",
+        3 => "Q4_1",
+        7 => "Q8_0",
+        8 => "Q5_0",
+        9 => "Q5_1",
+        10 => "Q2_K",
+        11 => "Q3_K_S",
+        12 => "Q3_K_M",
+        13 => "Q3_K_L",
+        14 => "Q4_K_S",
+        15 => "Q4_K_M",
+        16 => "Q5_K_S",
+        17 => "Q5_K_M",
+        18 => "Q6_K",
+        19 => "IQ2_XXS",
+        20 => "IQ2_XS",
+        21 => "Q2_K_S",
+        22 => "IQ3_XS",
+        23 => "IQ3_XXS",
+        24 => "IQ1_S",
+        25 => "IQ4_NL",
+        26 => "IQ3_S",
+        27 => "IQ3_M",
+        28 => "IQ2_S",
+        29 => "IQ2_M",
+        30 => "IQ4_XS",
+        31 => "IQ1_M",
+        32 => "BF16",
+        36 => "TQ1_0",
+        37 => "TQ2_0",
+        38 => "MXFP4",
+        _ => return None,
+    };
+    Some(s.to_string())
 }

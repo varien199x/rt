@@ -1,0 +1,25 @@
+{
+  "condition": "B_noedit",
+  "condition_cfg": {
+    "backend": "llama-ref",
+    "harness": "freehand-no-edit",
+    "cache_policy": "ordinary-prefix",
+    "meter": "basic"
+  },
+  "ckpt_budget_mb": 2048,
+  "ctx": 16384,
+  "attempts": 60,
+  "successes": 0,
+  "failed_attempts": 60,
+  "timed_out_attempts": 0,
+  "success_rate": 0.0,
+  "total_infer_s": 75.162,
+  "failed_infer_s": 75.162,
+  "total_ckpt_save_s": 0.0,
+  "total_ckpt_restore_s": 0.0,
+  "total_ipc_overhead_s": 0.732,
+  "total_wall_s": 181.523,
+  "infer_s_per_success": null,
+  "wall_s_per_success": null,
+  "raw_jsonl": "./results/v0.1.0/agent_llama31_8b_B_noedit.jsonl"
+}

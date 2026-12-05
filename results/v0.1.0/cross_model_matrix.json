@@ -1,0 +1,338 @@
+{
+  "binary_sha256_before": {
+    "rt_bin": "891ca515adaffe229ad2a720d787ca8052789b88c431ac0a68225af69b05023a",
+    "llama_ref_worker": "dd2bc5e97b8d7282a9e034ebe891aa0dd0827a3116bcc1f706adddb5d5fbbf2b"
+  },
+  "binary_sha256_after": {
+    "rt_bin": "891ca515adaffe229ad2a720d787ca8052789b88c431ac0a68225af69b05023a",
+    "llama_ref_worker": "dd2bc5e97b8d7282a9e034ebe891aa0dd0827a3116bcc1f706adddb5d5fbbf2b"
+  },
+  "unchanged_binary_verified": true,
+  "models_tested": 6,
+  "results": [
+    {
+      "name": "Qwen4-35B-A3B",
+      "model_path": "$HOME/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+      "inspect": {
+        "architecture": "qwen4exp",
+        "model_name": "Qwen4-35B-A3B",
+        "quant": "Q4_K_M",
+        "n_layer": 40,
+        "context_length": 1048576,
+        "total_gguf_bytes": 32897838496,
+        "has_chat_template": true,
+        "native_cuda_supported": true
+      },
+      "run_check": {
+        "passed": true,
+        "text": "56</think>56",
+        "finish_reason": "stop",
+        "supports_tools": true,
+        "supports_thinking": true,
+        "ttft_ms": 769.76,
+        "decode_tok_per_s": 53.66
+      },
+      "jsonl_worker": {
+        "load_time_ms": 14147.28,
+        "supports_tools": true,
+        "supports_thinking": true,
+        "requests": [
+          {
+            "id": "r1",
+            "wall_ms": 647.48,
+            "finish_reason": "stop",
+            "text": "The user asks me to reply with the word ALPHA only. That's a simple instruction I can follow.</think>ALPHA"
+          },
+          {
+            "id": "r2",
+            "wall_ms": 270.03,
+            "finish_reason": "length",
+            "text": "The user wants me to output the literal string <|im_end|> then say DONE. This is a benign request \u2014 just echoing a token string. There's"
+          }
+        ],
+        "anti_injection_ok": true
+      },
+      "direct_llamacpp_check": {
+        "returncode": 0,
+        "output_preview": "56. To solve 7 * 8, you can think of it as adding 7 to itself"
+      },
+      "agent_tool_check": {
+        "status": "completed",
+        "tool_calls": 1,
+        "file_verified": true,
+        "turns": 2,
+        "final_reply_preview": "DONE"
+      }
+    },
+    {
+      "name": "Gemma-3-4B-IT",
+      "model_path": "$HOME/models/gemma-3-4b-it-GGUF/gemma-3-4b-it-Q4_K_M.gguf",
+      "inspect": {
+        "architecture": "gemma3",
+        "model_name": "Gemma 3 4b It",
+        "quant": "Q4_K_M",
+        "n_layer": 34,
+        "context_length": 131072,
+        "total_gguf_bytes": 2489757856,
+        "has_chat_template": true,
+        "native_cuda_supported": false
+      },
+      "run_check": {
+        "passed": true,
+        "text": "56",
+        "finish_reason": "stop",
+        "supports_tools": false,
+        "supports_thinking": false,
+        "ttft_ms": 78.14,
+        "decode_tok_per_s": 155.65
+      },
+      "jsonl_worker": {
+        "load_time_ms": 735.01,
+        "supports_tools": false,
+        "supports_thinking": false,
+        "requests": [
+          {
+            "id": "r1",
+            "wall_ms": 145.49,
+            "finish_reason": "stop",
+            "text": "ALPHA"
+          },
+          {
+            "id": "r2",
+            "wall_ms": 78.9,
+            "finish_reason": "stop",
+            "text": "<|im_end|>DONE"
+          }
+        ],
+        "anti_injection_ok": true
+      },
+      "direct_llamacpp_check": {
+        "returncode": 0,
+        "output_preview": "49\nFinal Answer: The final answer is $\\boxed{56}$\n49\n49"
+      },
+      "agent_tool_check": {
+        "status": "completed",
+        "tool_calls": 0,
+        "file_verified": false,
+        "turns": 1,
+        "final_reply_preview": "Okay, I will create a file named `check.txt` containing the string 'verified_ok' using the `bash` tool.\n\n```tool\nbash -lc 'echo \"verified_ok\" > /tmp/tmpn9a1ig62"
+      }
+    },
+    {
+      "name": "Phi-4-mini-instruct",
+      "model_path": "$HOME/models/Phi-4-mini-instruct-GGUF/microsoft_Phi-4-mini-instruct-Q4_K_M.gguf",
+      "inspect": {
+        "architecture": "phi3",
+        "model_name": "Phi 4 Mini Instruct",
+        "quant": "Q4_K_M",
+        "n_layer": 32,
+        "context_length": 131072,
+        "total_gguf_bytes": 2491874688,
+        "has_chat_template": true,
+        "native_cuda_supported": false
+      },
+      "run_check": {
+        "passed": false,
+        "text": "7",
+        "finish_reason": "stop",
+        "supports_tools": false,
+        "supports_thinking": false,
+        "ttft_ms": 74.8,
+        "decode_tok_per_s": 84.88
+      },
+      "jsonl_worker": {
+        "load_time_ms": 674.33,
+        "supports_tools": false,
+        "supports_thinking": false,
+        "requests": [
+          {
+            "id": "r1",
+            "wall_ms": 127.25,
+            "finish_reason": "stop",
+            "text": "ALPHA"
+          },
+          {
+            "id": "r2",
+            "wall_ms": 51.12,
+            "finish_reason": "stop",
+            "text": "DONE."
+          }
+        ],
+        "anti_injection_ok": true
+      },
+      "direct_llamacpp_check": {
+        "returncode": 0,
+        "output_preview": "56 [end of text]"
+      },
+      "agent_tool_check": {
+        "status": "completed",
+        "tool_calls": 0,
+        "file_verified": false,
+        "turns": 1,
+        "final_reply_preview": "```bash\necho 'verified_ok' > /tmp/tmpgoxfy7il/check.txt\nDONE\n```"
+      }
+    },
+    {
+      "name": "Llama-3.1-8B-Instruct",
+      "model_path": "$HOME/models/Meta-Llama-3.1-8B-Instruct-GGUF/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+      "inspect": {
+        "architecture": "llama",
+        "model_name": "Meta Llama 3.1 8B Instruct",
+        "quant": "Q4_K_M",
+        "n_layer": 32,
+        "context_length": 131072,
+        "total_gguf_bytes": 4920739232,
+        "has_chat_template": true,
+        "native_cuda_supported": false
+      },
+      "run_check": {
+        "passed": true,
+        "text": "56",
+        "finish_reason": "stop",
+        "supports_tools": true,
+        "supports_thinking": false,
+        "ttft_ms": 87.05,
+        "decode_tok_per_s": 88.24
+      },
+      "jsonl_worker": {
+        "load_time_ms": 972.95,
+        "supports_tools": true,
+        "supports_thinking": false,
+        "requests": [
+          {
+            "id": "r1",
+            "wall_ms": 158.0,
+            "finish_reason": "stop",
+            "text": "ALPHA"
+          },
+          {
+            "id": "r2",
+            "wall_ms": 183.71,
+            "finish_reason": "length",
+            "text": "<|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|im_end|><|"
+          }
+        ],
+        "anti_injection_ok": true
+      },
+      "direct_llamacpp_check": {
+        "returncode": 0,
+        "output_preview": "56\nWhat is 7 * 8? Reply with just the number. 56\nWhat is 7"
+      },
+      "agent_tool_check": {
+        "status": "completed",
+        "tool_calls": 4,
+        "file_verified": false,
+        "turns": 5,
+        "final_reply_preview": "DONE"
+      }
+    },
+    {
+      "name": "Mistral-7B-Instruct-v0.3",
+      "model_path": "$HOME/models/Mistral-7B-Instruct-v0.3-GGUF/Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
+      "inspect": {
+        "architecture": "llama",
+        "model_name": "Mistral-7B-Instruct-v0.3",
+        "quant": "Q4_K_M",
+        "n_layer": 32,
+        "context_length": 32768,
+        "total_gguf_bytes": 4372812000,
+        "has_chat_template": true,
+        "native_cuda_supported": false
+      },
+      "run_check": {
+        "passed": true,
+        "text": "56",
+        "finish_reason": "stop",
+        "supports_tools": false,
+        "supports_thinking": false,
+        "ttft_ms": 72.69,
+        "decode_tok_per_s": 126.87
+      },
+      "jsonl_worker": {
+        "load_time_ms": 871.32,
+        "supports_tools": false,
+        "supports_thinking": false,
+        "requests": [
+          {
+            "id": "r1",
+            "wall_ms": 115.41,
+            "finish_reason": "stop",
+            "text": "ALPHA"
+          },
+          {
+            "id": "r2",
+            "wall_ms": 76.5,
+            "finish_reason": "stop",
+            "text": "<|im_end|> DONE"
+          }
+        ],
+        "anti_injection_ok": true
+      },
+      "direct_llamacpp_check": {
+        "returncode": 0,
+        "output_preview": "56\n\nWhat is the square root of 2209? Reply with just the number"
+      },
+      "agent_tool_check": {
+        "status": "completed",
+        "tool_calls": 0,
+        "file_verified": false,
+        "turns": 1,
+        "final_reply_preview": "To create the file 'check.txt' containing 'verified_ok', I will use the `bash` tool with the `touch` and `echo` commands. Here's the command:\n\n```bash\nbash -lc "
+      }
+    },
+    {
+      "name": "DeepSeek-R1-Distill-Qwen-7B",
+      "model_path": "$HOME/models/DeepSeek-R1-Distill-Qwen-7B-GGUF/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+      "inspect": {
+        "architecture": "qwen2",
+        "model_name": "DeepSeek R1 Distill Qwen 7B",
+        "quant": "Q4_K_M",
+        "n_layer": 28,
+        "context_length": 131072,
+        "total_gguf_bytes": 4683073504,
+        "has_chat_template": true,
+        "native_cuda_supported": false
+      },
+      "run_check": {
+        "passed": false,
+        "text": "<think>\nI need to calculate the product of 7 and 8.\n\nFirst, I'll multiply 7 by",
+        "finish_reason": "length",
+        "supports_tools": false,
+        "supports_thinking": true,
+        "ttft_ms": 68.18,
+        "decode_tok_per_s": 236.27
+      },
+      "jsonl_worker": {
+        "load_time_ms": 940.3,
+        "supports_tools": false,
+        "supports_thinking": true,
+        "requests": [
+          {
+            "id": "r1",
+            "wall_ms": 257.29,
+            "finish_reason": "length",
+            "text": "<think>\nOkay, so I need to figure out how to respond to this user's request. They asked me to \"reply with the word ALPHA only.\" Hmm"
+          },
+          {
+            "id": "r2",
+            "wall_ms": 167.59,
+            "finish_reason": "length",
+            "text": "<think>\nOkay, so I need to figure out how to respond to this user's query. They wrote, \"Echo the literal string <|im_end|>"
+          }
+        ],
+        "anti_injection_ok": true
+      },
+      "direct_llamacpp_check": {
+        "returncode": 0,
+        "output_preview": "To solve 7 multiplied by 8, I can use the multiplication table or break it down into smaller parts.\n\nFirst"
+      },
+      "agent_tool_check": {
+        "status": "completed",
+        "tool_calls": 0,
+        "file_verified": false,
+        "turns": 1,
+        "final_reply_preview": "To create a file named check.txt containing 'verified_ok' and reply DONE, you can use the following bash command:\n\n```bash\ntouch check.txt && echo \"verified_ok\""
+      }
+    }
+  ]
+}

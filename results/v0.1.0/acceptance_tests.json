@@ -1,0 +1,96 @@
+{
+  "binary_sha256_before": {
+    "lite_rt_bin": "4266aac8408a6ccd0b96502b4acbb635d134eed8cb84e2c775446c0690620225",
+    "lite_worker": "dd2bc5e97b8d7282a9e034ebe891aa0dd0827a3116bcc1f706adddb5d5fbbf2b",
+    "standalone_rt_bin": "8f81bf1589dae3dc2bfd35156856400c3c8d0938be9d05c5f7f598ea4f536e10",
+    "standalone_worker": "bb338159ba19dd1706bc722eeec964895510f7860e0fab789205749a297d8dcd"
+  },
+  "G1_doctor_lite": {
+    "healthy": true,
+    "profile": "lite",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "missing_libraries": [],
+    "tools": {
+      "bwrap": true,
+      "curl": true,
+      "sha256sum": true
+    }
+  },
+  "G1_doctor_standalone": {
+    "healthy": true,
+    "profile": "standalone",
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "missing_libraries": [],
+    "tools": {
+      "bwrap": true,
+      "curl": true,
+      "sha256sum": true
+    }
+  },
+  "G2_missing_cuda_preflight": {
+    "returncode": 127,
+    "caught_by_preflight": true,
+    "stderr_preview": "rt: preflight check failed \u2014 missing required shared libraries:\n  - libcudart.so.13 (install a compatible host CUDA 13.x runtime or use the standalone distribution)\n  - libcublas.so.13 (install a compatible host CUDA 13.x runtime or use the standalone distribution)\n  - libcublasLt.so.13 (install a compatible host CUDA 13.x runtime or use the standalone distribution)\n  - libcuda.so.1 (install or ex"
+  },
+  "G3_discovery_and_inspect": {
+    "models_count": 4,
+    "alias_resolved_arch": "qwen4exp",
+    "alias_resolved_quant": "Q4_K_M"
+  },
+  "G4_offline_inference": {
+    "network_disabled": true,
+    "text": "42",
+    "architecture": "qwen4exp",
+    "supports_tools": true,
+    "decode_tok_per_s": 30.91913912335645
+  },
+  "G5_jsonl_worker_multi_request": {
+    "ready_load_ms": 3299.645382,
+    "model": "Qwen4-35B-A3B",
+    "architecture": "qwen4exp",
+    "requests": [
+      {
+        "id": "r0",
+        "wall_ms": 587.16,
+        "text": "4"
+      },
+      {
+        "id": "r1",
+        "wall_ms": 140.21,
+        "text": "8"
+      }
+    ]
+  },
+  "G6_chat_template_override": {
+    "override": "chatml",
+    "finish_reason": "length",
+    "text": "<think>The user says \"Say OK.\""
+  },
+  "G7_rt_pull_sha256_verify": {
+    "repo": "ggml-org/gemma-3-4b-it-GGUF",
+    "quant": "Q4_K_M",
+    "file": "gemma-3-4b-it-Q4_K_M.gguf",
+    "bytes": 2489757856,
+    "sha256": "882e8d2db44dc554fb0ea5077cb7e4bc49e7342a1f0da57901c0802ea21a0863",
+    "skipped_existing": true,
+    "architecture": "gemma3"
+  },
+  "G8_agent_bash_and_session": {
+    "status": "completed",
+    "tool_calls": 1,
+    "file_verified": true,
+    "transcript_persisted": true
+  },
+  "G9_zero_leaked_workers": {
+    "leaked_count": 0
+  },
+  "G10_compat_symlink": {
+    "qwen4_rt_symlink_healthy": true
+  },
+  "binary_sha256_after": {
+    "lite_rt_bin": "4266aac8408a6ccd0b96502b4acbb635d134eed8cb84e2c775446c0690620225",
+    "lite_worker": "dd2bc5e97b8d7282a9e034ebe891aa0dd0827a3116bcc1f706adddb5d5fbbf2b",
+    "standalone_rt_bin": "8f81bf1589dae3dc2bfd35156856400c3c8d0938be9d05c5f7f598ea4f536e10",
+    "standalone_worker": "bb338159ba19dd1706bc722eeec964895510f7860e0fab789205749a297d8dcd"
+  }
+}

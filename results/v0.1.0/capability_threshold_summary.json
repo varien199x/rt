@@ -1,0 +1,130 @@
+{
+  "models": [
+    {
+      "slug": "gemma3_4b",
+      "label": "Gemma-3-4B-IT",
+      "short_label": "Gemma-3\n4B-IT",
+      "A": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 50.104,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      },
+      "B_noedit": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 65.776,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      }
+    },
+    {
+      "slug": "phi4_mini",
+      "label": "Phi-4-mini-instruct",
+      "short_label": "Phi-4-mini\n3.8B",
+      "A": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 18.604,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      },
+      "B_noedit": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 63.195,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      }
+    },
+    {
+      "slug": "deepseek_r1_7b",
+      "label": "DeepSeek-R1-Distill-Qwen-7B",
+      "short_label": "DeepSeek-R1\n7B",
+      "A": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 338.621,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      },
+      "B_noedit": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 515.914,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      }
+    },
+    {
+      "slug": "mistral_7b",
+      "label": "Mistral-7B-Instruct-v0.3",
+      "short_label": "Mistral-7B\nv0.3",
+      "A": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 57.096,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      },
+      "B_noedit": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 127.521,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      }
+    },
+    {
+      "slug": "llama31_8b",
+      "label": "Llama-3.1-8B-Instruct",
+      "short_label": "Llama-3.1\n8B",
+      "A": {
+        "attempts": 60,
+        "successes": 3,
+        "success_rate": 0.05,
+        "total_infer_s": 1034.811,
+        "infer_s_per_success": 344.937,
+        "timed_out_attempts": 0
+      },
+      "B_noedit": {
+        "attempts": 60,
+        "successes": 0,
+        "success_rate": 0.0,
+        "total_infer_s": 75.162,
+        "infer_s_per_success": null,
+        "timed_out_attempts": 0
+      }
+    },
+    {
+      "slug": "qwen4",
+      "label": "Qwen4-35B-A3B",
+      "short_label": "Qwen4\n35B-A3B",
+      "A": {
+        "attempts": 60,
+        "successes": 57,
+        "success_rate": 0.95,
+        "total_infer_s": 257.942,
+        "infer_s_per_success": 4.525,
+        "timed_out_attempts": 0
+      },
+      "B_noedit": {
+        "attempts": 60,
+        "successes": 59,
+        "success_rate": 0.9833333333333333,
+        "total_infer_s": 307.0,
+        "infer_s_per_success": 5.203,
+        "timed_out_attempts": 0
+      }
+    }
+  ]
+}

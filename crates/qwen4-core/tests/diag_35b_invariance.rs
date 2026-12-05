@@ -2,12 +2,17 @@ use qwen4_core::engine::{CachePolicy, InferenceEngine};
 use qwen4_core::gguf::GgufModel;
 use qwen4_core::native::NativeCudaEngine;
 use qwen4_core::sampler::compare_logits;
-use std::path::Path;
 
 #[test]
 #[ignore]
 fn diag_35b_context_invariance() {
-    let path = Path::new("/home/b4ph/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf");
+    let default_path = std::env::var_os("RT_TEST_QWEN4_MODEL")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| {
+            std::path::PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()))
+                .join("models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf")
+        });
+    let path = default_path.as_path();
     let gguf = GgufModel::open(path).unwrap();
     for name in [
         "blk.0.ssm_conv1d.weight", "blk.0.ssm_dt.bias", "blk.0.ssm_a", "blk.0.ssm_norm.weight",

@@ -2,14 +2,23 @@ use qwen4_core::chat::{ChatMessage, ReasoningEffort, parse_qwen4_output};
 use qwen4_core::gguf::GgufModel;
 use qwen4_core::native::ple::compute_ple_row_indices;
 use qwen4_core::tokenizer::{Qwen4Tokenizer, longest_common_prefix};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
-const SHARD1_PATH: &str =
-    "/home/b4ph/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf";
+fn qwen4_shard_path(shard: usize) -> PathBuf {
+    if shard == 1 {
+        if let Some(p) = std::env::var_os("RT_TEST_QWEN4_MODEL") {
+            return PathBuf::from(p);
+        }
+    }
+    PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join(format!(
+        "models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-{shard:05}-of-00003.gguf"
+    ))
+}
 
 #[test]
 fn real_qwen4_shard1_hparams_and_tokenizer() {
-    let p = Path::new(SHARD1_PATH);
+    let p_buf = qwen4_shard_path(1);
+    let p = p_buf.as_path();
     if !p.is_file() {
         eprintln!("skipping real shard1 test: {} not present", p.display());
         return;
@@ -132,9 +141,14 @@ fn real_qwen4_248k_tokenizer_matches_pinned_llamacpp_exact() {
     use std::io::{BufRead, BufReader, Write};
     use std::process::{Command, Stdio};
 
-    let p = Path::new(SHARD1_PATH);
-    let p2 = Path::new("/home/b4ph/models/Qwen4-35B-A3B-GGUF/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf");
-    let worker = Path::new("/home/b4ph/bin/llama-ref-worker");
+    let p_buf = qwen4_shard_path(1);
+    let p = p_buf.as_path();
+    let p2_buf = qwen4_shard_path(2);
+    let p2 = p2_buf.as_path();
+    let worker_buf = std::env::var_os("RT_LLAMA_REF_WORKER")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into())).join("bin/llama-ref-worker"));
+    let worker = worker_buf.as_path();
     if !p.is_file() || !p2.is_file() || !worker.is_file() {
         eprintln!("skipping 248K llama.cpp tokenizer parity test: full split shards or llama-ref-worker not ready");
         return;
@@ -144,7 +158,7 @@ fn real_qwen4_248k_tokenizer_matches_pinned_llamacpp_exact() {
     let tok = Qwen4Tokenizer::from_gguf(&gguf).expect("load qwen4 tokenizer");
 
     let mut child = Command::new(worker)
-        .args(["-m", SHARD1_PATH, "--vocab-only"])
+        .args(["-m", &p.display().to_string(), "--vocab-only"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::inherit())
@@ -205,7 +219,8 @@ fn real_qwen4_248k_tokenizer_matches_pinned_llamacpp_exact() {
 
 #[test]
 fn real_qwen4_248k_tokenizer_matches_hf_official_exact() {
-    let p = Path::new(SHARD1_PATH);
+    let p_buf = qwen4_shard_path(1);
+    let p = p_buf.as_path();
     let ref_path = Path::new("/tmp/hf_tok_ref.json");
     if !p.is_file() || !ref_path.is_file() {
         eprintln!("skipping HF tokenizer parity test: shard1 or /tmp/hf_tok_ref.json absent");

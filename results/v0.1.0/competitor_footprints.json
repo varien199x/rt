@@ -1,0 +1,72 @@
+{
+  "rt_lite": {
+    "repo": "this project (v0.1.0)",
+    "license": "MIT (llama.cpp MIT)",
+    "architecture": "Rust CLI/TUI + single Bash tool + stdio JSONL llama-ref-worker (zero HTTP)",
+    "app_executables_stripped_bytes": 5529112,
+    "app_incl_launcher_bytes": 5531308,
+    "inference_libs_bytes": 95715352,
+    "cuda_runtime_bytes": 0,
+    "total_unpacked_bytes": 101246660,
+    "tar_gz_bytes": 64726886,
+    "supports_agent": true,
+    "supports_qwen4": true,
+    "http_server": false
+  },
+  "rt_standalone": {
+    "repo": "this project (v0.1.0)",
+    "license": "MIT + NVIDIA CUDA Toolkit EULA Attachment A",
+    "architecture": "Rust CLI/TUI + single Bash tool + stdio JSONL llama-ref-worker + bundled CUDA 13.3",
+    "app_executables_stripped_bytes": 5529112,
+    "app_incl_launcher_bytes": 5531308,
+    "inference_libs_bytes": 95715352,
+    "cuda_runtime_bytes": 572734360,
+    "total_unpacked_bytes": 673981020,
+    "tar_gz_bytes": 475148602,
+    "supports_agent": true,
+    "supports_qwen4": true,
+    "http_server": false
+  },
+  "llama_agent": {
+    "repo": "gary149/llama-agent",
+    "commit": "6f0c44294f5b149307e4b51ab90746e00dbff2df",
+    "license": "MIT",
+    "architecture": "C++ llama.cpp fork, single-process multi-tool agent (bash/read/write/edit/glob/plan/MCP/skills/mtmd)",
+    "app_executables_unstripped_bytes": 3188944,
+    "app_executables_stripped_bytes": 2752184,
+    "inference_libs_bytes": 87014024,
+    "cuda_runtime_bytes": 0,
+    "total_unpacked_bytes": 89766208,
+    "official_release_ubuntu_x64_tgz_bytes": 27593164,
+    "supports_agent": true,
+    "supports_qwen4": false,
+    "qwen4_note": "Commit 6f0c4429 (2026-11-24) predates Qwen4-35B-A3B PR #33626; fails to load qwen4exp",
+    "http_server": true
+  },
+  "ante": {
+    "repo": "AntigmaLabs/ante",
+    "version": "v0.4.2",
+    "commit": "7d96ff0e6ef226d2bbf3fa79b08a3003b02a2071",
+    "license": "Apache-2.0 (SDK/examples) + Ante Binary Preview Terms (prebuilt binary)",
+    "architecture": "Closed-source prebuilt Rust musl binary + on-demand downloaded llama.cpp b12607 HTTP router",
+    "app_executables_bytes": 39298160,
+    "tar_gz_bytes": 17197301,
+    "offline_engine_bytes": 546131768,
+    "offline_engine_tgz_bytes": 342034649,
+    "total_unpacked_offline_bytes": 585429928,
+    "total_compressed_offline_bytes": 359231950,
+    "supports_agent": true,
+    "http_server": true
+  },
+  "tiny_llm_gateway": {
+    "repo": "jiawei686/tiny-llm-gateway",
+    "commit": "eaebb7caeea80a17c96cb22bb4d7cfb8c10b80ab",
+    "license": "MIT",
+    "architecture": "Rust axum/tokio OpenAI HTTP/1.1 gateway statically linking llama-cpp-2 v0.1.153 + UPX LZMA; 9 hardcoded templates (no Jinja, no tools, no agent)",
+    "supports_agent": false,
+    "supports_tools": false,
+    "supports_qwen4": false,
+    "http_server": true,
+    "build_status": "Requires libclang-dev for bindgen (no official GitHub Releases published); inference gateway only, N/A for agent benchmarks"
+  }
+}

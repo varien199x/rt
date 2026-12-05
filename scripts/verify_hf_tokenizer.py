@@ -5,10 +5,15 @@ Emit ground-truth token IDs from the pinned official Hugging Face
 for direct 100% parity verification against our Rust `Qwen4Tokenizer`.
 """
 import json
+import os
 import sys
+from pathlib import Path
 from tokenizers import Tokenizer
 
-TOK_PATH = "/home/b4ph/models/Qwen4-35B-A3B-tokenizer/tokenizer-compat/tokenizer.json"
+TOK_PATH = os.environ.get(
+    "QWEN4_TOKENIZER_JSON",
+    str(Path.home() / "models/Qwen4-35B-A3B-tokenizer/tokenizer-compat/tokenizer.json"),
+)
 
 CORPUS = [
     "Hello, Qwen4-35B-A3B! Let's check 1234567890 and `cargo test --release`.",

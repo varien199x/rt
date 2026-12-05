@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
-REPO="/mnt/c/Users/npitt/.gemini/antigravity/scratch/qwen4-freehand"
-BIN="/home/b4ph/.cache/qwen4-rt-target/release/qwen4-rt"
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+BIN="${RT_BIN:-${CARGO_TARGET_DIR:-$HOME/.cache/qwen4-rt-target}/release/rt-bin}"
 
 echo "=== MINIMALISM AUDIT (PRD Section 16) ==="
 if [ -x "$BIN" ]; then

@@ -1,0 +1,75 @@
+# Third-Party Notices
+
+This distribution incorporates or links against the following third-party software components,
+each governed by its own license terms.
+
+---
+
+## 1. llama.cpp & ggml
+
+- **Repository:** https://github.com/ggml-org/llama.cpp
+- **Pinned Commit:** `e86f02bcd58974baba75cc1f404486c0c7c7a111`
+- **License:** MIT License
+- **Components packaged in `lib/` (`lite` and `standalone`):**
+  `libllama.so.1`, `libllama-common.so.1`, `libggml.so.1`, `libggml-base.so.1`,
+  `libggml-cpu.so.1`, `libggml-cuda.so.1`
+- **Copyright:** Copyright (c) 2023-2026 The ggml authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+---
+
+## 2. NVIDIA CUDA Toolkit Redistributable Runtime Libraries (`standalone` profile only)
+
+- **Provider:** NVIDIA Corporation
+- **License:** NVIDIA Software License Agreement and Product-Specific Terms for CUDA Toolkit (EULA, Attachment A — Redistributable Code)
+- **URL:** https://docs.nvidia.com/cuda/eula/index.html
+- **Components packaged unmodified in private `lib/` (`standalone` profile only; NOT bundled in `lite`):**
+  - `libcudart.so.13` (CUDA Runtime Library)
+  - `libcublas.so.13` (cuBLAS Library)
+  - `libcublasLt.so.13` (cuBLASLt Library)
+- **Notice:** These libraries are redistributed unmodified in binary form inside the application's
+  private `lib/` directory solely for execution of this application under the NVIDIA CUDA Toolkit
+  End User License Agreement. The host NVIDIA driver library (`libcuda.so.1`) is never bundled.
+
+---
+
+## 3. Microsoft Research FreeHand (Research Inspiration)
+
+- **Repository:** https://github.com/microsoft/FreeHand
+- **Paper:** https://arxiv.org/html/2612.02442v1
+- **License:** MIT License
+- **Note:** This project is an independent Rust/C++ local-inference implementation inspired by
+  FreeHand's single-Bash-tool and model-directed working memory principles. No code from
+  `microsoft/FreeHand` is copied verbatim.
+
+---
+
+## 4. Rust Crate Dependencies
+
+This application statically links open-source Rust crates listed in `Cargo.lock`, including
+`anyhow`, `clap`, `crossterm`, `memmap2`, `ratatui`, `serde`, `serde_json`, `thiserror`,
+and `libc` (licensed under MIT and/or Apache-2.0). Full dependency metadata is recorded in `Cargo.lock`.
+
+---
+
+## 5. Evaluated Open-Weight Models (Not Bundled)
+
+Model weight checkpoints (`.gguf` files) are NOT included in this repository or release archives.
+Users acquire weights independently under each model's upstream license:
+- **Qwen4-35B-A3B** (`Qwen/Qwen4-35B-A3B`, `ggml-org/Qwen4-35B-A3B-GGUF`) — Apache-2.0
+- **Meta Llama 3.1 8B Instruct** (`bartowski/Meta-Llama-3.1-8B-Instruct-GGUF`) — Llama 3.1 Community License
+- **Mistral 7B Instruct v0.3** (`bartowski/Mistral-7B-Instruct-v0.3-GGUF`) — Apache-2.0
+- **Gemma 3 4B IT** (`ggml-org/gemma-3-4b-it-GGUF`) — Gemma Terms of Use
+- **DeepSeek-R1-Distill-Qwen-7B** (`bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF`) — MIT License
+- **Phi-4-mini-instruct** (`bartowski/microsoft_Phi-4-mini-instruct-GGUF`) — MIT License

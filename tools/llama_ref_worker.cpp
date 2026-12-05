@@ -1,4 +1,5 @@
 #include "llama.h"
+#include "chat.h"
 #include "nlohmann/json.hpp"
 
 #include <algorithm>
@@ -12,7 +13,9 @@
 #include <deque>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <mutex>
+#include <poll.h>
 #include <random>
 #include <string>
 #include <thread>
@@ -37,12 +40,19 @@ struct WorkerState {
     llama_model * model = nullptr;
     llama_context * ctx = nullptr;
     const llama_vocab * vocab = nullptr;
+    common_chat_templates_ptr chat_templates;
+    common_chat_parser_params last_parser_params;
+    bool has_last_parser = false;
+    bool supports_system_role = true;
+    bool supports_tools = false;
+    bool supports_thinking = false;
+    bool has_chat_template = false;
     int32_t n_vocab = 0;
     uint32_t n_ctx = 32768;
     int32_t n_batch = 512;
     size_t ckpt_budget_bytes = 2048ULL * 1024ULL * 1024ULL;
     size_t ckpt_used_bytes = 0;
-    std::string cache_policy = "checkpoint-aware";
+    std::string cache_policy = "ordinary-prefix";
     std::vector<llama_token> active_tokens;
     std::deque<Checkpoint> checkpoints;
 };
@@ -52,6 +62,33 @@ static size_t lcp_len(const std::vector<llama_token> & a, const std::vector<llam
     size_t i = 0;
     while (i < n && a[i] == b[i]) ++i;
     return i;
+}
+
+static std::string model_meta_str(const llama_model * model, const char * key, const std::string & fallback = "") {
+    char buf[512];
+    int32_t n = llama_model_meta_val_str(model, key, buf, sizeof(buf));
+    if (n > 0 && (size_t)n < sizeof(buf)) {
+        return std::string(buf, (size_t)n);
+    }
+    return fallback;
+}
+
+static std::string extract_quant_label(const llama_model * model, const std::string & model_path) {
+    char desc[256] = {};
+    llama_model_desc(model, desc, sizeof(desc));
+    std::string d(desc);
+    // llama_model_desc typically ends with quant tag like "qwen4exp 35B Q4_K - Medium" or "llama 8B Q4_K - Medium"
+    std::string upper_path = model_path;
+    for (auto & c : upper_path) c = (char)std::toupper((unsigned char)c);
+    const char * known[] = {
+        "MXFP4", "Q4_K_M", "Q4_K_S", "Q5_K_M", "Q5_K_S", "Q6_K", "Q8_0",
+        "IQ4_XS", "IQ4_NL", "Q3_K_M", "Q2_K", "BF16", "F16", "F32"
+    };
+    for (const char * q : known) {
+        if (upper_path.find(q) != std::string::npos) return q;
+    }
+    if (!d.empty()) return d;
+    return "GGUF";
 }
 
 static bool decode_tokens(WorkerState & st, const std::vector<llama_token> & tokens, int32_t start_pos, size_t from_idx) {
@@ -97,47 +134,12 @@ static json reconcile_state(WorkerState & st, const std::vector<llama_token> & t
         st.active_tokens.clear();
         restored_pos = 0;
         fresh = true;
-    } else if (common == prev_len && prev_len > 0 && cur_len > prev_len) {
-        // Pure append: reuse entire active state directly
+    } else if (common == prev_len && prev_len > 0 && cur_len >= prev_len) {
+        // Pure append or exact match: reuse entire active state directly with zero rollback/replay
         restored_pos = prev_len;
-    } else if (common == prev_len && prev_len == cur_len && prev_len > 0) {
-        // Identical sequence; re-eval last token only if needed for logits
-        if (policy == "checkpoint-aware") {
-            // Look for exact or earlier checkpoint
-            const Checkpoint * best = nullptr;
-            for (const auto & ck : st.checkpoints) {
-                if (ck.tokens.size() < cur_len && lcp_len(ck.tokens, target) == ck.tokens.size()) {
-                    if (!best || ck.tokens.size() > best->tokens.size()) best = &ck;
-                }
-            }
-            if (best) {
-                llama_synchronize(st.ctx);
-                auto tr0 = Clock::now();
-                llama_memory_clear(mem, true);
-                size_t got = llama_state_seq_set_data(st.ctx, best->state_bytes.data(), best->state_bytes.size(), 0);
-                llama_synchronize(st.ctx);
-                restore_ms = ms_since(tr0);
-                if (got > 0) {
-                    restored_pos = best->tokens.size();
-                    st.active_tokens = best->tokens;
-                    ckpt_hit = true;
-                } else {
-                    llama_memory_clear(mem, true);
-                    st.active_tokens.clear();
-                    restored_pos = 0;
-                    fresh = true;
-                }
-            } else {
-                // Already exact — keep active_tokens; logits already valid if last decode matched
-                restored_pos = cur_len;
-            }
-        } else {
-            restored_pos = cur_len;
-        }
     } else {
         // Prefix diverged or truncated!
-        // Note: Qwen4 has 30 recurrent DeltaNet layers + PLE conv, so partial KV truncation without
-        // a recurrent snapshot cannot roll back arbitrarily. Try checkpoint restore first.
+        // Try checkpoint restore first when CheckpointAware is active.
         const Checkpoint * best = nullptr;
         if (policy == "checkpoint-aware") {
             for (const auto & ck : st.checkpoints) {
@@ -167,8 +169,8 @@ static json reconcile_state(WorkerState & st, const std::vector<llama_token> & t
                 fresh = true;
             }
         } else {
-            // Try llama_memory_seq_rm for ordinary prefix reuse (works if hybrid state supports it,
-            // otherwise returns false and we honestly fall back to fresh prefill).
+            // Try llama_memory_seq_rm for ordinary prefix reuse (works for pure KV models;
+            // returns false on recurrent/hybrid models without rollback support -> clean fresh prefill).
             bool removed = false;
             if (policy != "fresh-prefill" && common > 0 && common < cur_len) {
                 removed = llama_memory_seq_rm(mem, 0, (llama_pos)common, -1);
@@ -279,16 +281,78 @@ static uint64_t query_rss_bytes() {
     return 0;
 }
 
-static std::string token_to_piece(const llama_vocab * vocab, llama_token id) {
+static std::string token_to_piece(const llama_vocab * vocab, llama_token id, bool special = true) {
     char buf[256];
-    int n = llama_token_to_piece(vocab, id, buf, sizeof(buf), 0, true);
+    int n = llama_token_to_piece(vocab, id, buf, sizeof(buf), 0, special);
     if (n < 0) {
         std::string big((size_t)(-n), '\0');
-        n = llama_token_to_piece(vocab, id, big.data(), (int)big.size(), 0, true);
+        n = llama_token_to_piece(vocab, id, big.data(), (int)big.size(), 0, special);
         if (n > 0) big.resize((size_t)n);
         return big;
     }
     return std::string(buf, (size_t)n);
+}
+
+static std::vector<llama_token> tokenize_span(
+    const llama_vocab * vocab,
+    const std::string & text,
+    bool add_special,
+    bool parse_special
+) {
+    if (text.empty()) {
+        if (add_special && llama_vocab_get_add_bos(vocab)) {
+            llama_token bos = llama_vocab_bos(vocab);
+            if (bos != LLAMA_TOKEN_NULL) return {bos};
+        }
+        return {};
+    }
+    int32_t cap = (int32_t)text.size() + 32;
+    std::vector<llama_token> toks(cap);
+    int32_t n = llama_tokenize(vocab, text.c_str(), (int32_t)text.size(), toks.data(), cap, add_special, parse_special);
+    if (n < 0) {
+        toks.resize((size_t)(-n));
+        n = llama_tokenize(vocab, text.c_str(), (int32_t)text.size(), toks.data(), (int32_t)toks.size(), add_special, parse_special);
+    }
+    toks.resize((size_t)std::max(0, n));
+    return toks;
+}
+
+static std::vector<llama_token> tokenize_chat_prompt(const llama_vocab * vocab, const common_chat_prompt & prompt) {
+    std::vector<llama_token> out;
+    bool need_bos = llama_vocab_get_add_bos(vocab);
+    if (need_bos) {
+        llama_token bos = llama_vocab_bos(vocab);
+        if (bos != LLAMA_TOKEN_NULL) {
+            out.push_back(bos);
+        }
+    }
+    for (const auto & part : prompt.parts) {
+        if (part.text.empty()) continue;
+        // Anti-injection: user/tool input parts never parse special control tokens.
+        bool parse_special = !part.is_input;
+        auto sub = tokenize_span(vocab, part.text, false, parse_special);
+        out.insert(out.end(), sub.begin(), sub.end());
+    }
+    return out;
+}
+
+static bool poll_cancel_from_stdin() {
+    struct pollfd pfd;
+    pfd.fd = STDIN_FILENO;
+    pfd.events = POLLIN;
+    pfd.revents = 0;
+    if (poll(&pfd, 1, 0) > 0 && (pfd.revents & POLLIN)) {
+        std::string line;
+        if (std::getline(std::cin, line)) {
+            try {
+                auto j = json::parse(line);
+                if (j.value("cmd", "") == "cancel") {
+                    return true;
+                }
+            } catch (...) {}
+        }
+    }
+    return false;
 }
 
 static void quiet_log_cb(enum ggml_log_level level, const char * text, void * /*user_data*/) {
@@ -299,10 +363,15 @@ static void quiet_log_cb(enum ggml_log_level level, const char * text, void * /*
 
 int main(int argc, char ** argv) {
     std::string model_path;
+    std::string chat_template_override;
     uint32_t ctx_size = 32768;
     int32_t ngl = 999;
     size_t ckpt_budget_mb = 2048;
     bool vocab_only = false;
+
+    if (const char * env_tmpl = std::getenv("RT_CHAT_TEMPLATE")) {
+        chat_template_override = env_tmpl;
+    }
 
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -310,14 +379,15 @@ int main(int argc, char ** argv) {
         else if (a == "-c" && i + 1 < argc) ctx_size = (uint32_t)std::stoul(argv[++i]);
         else if (a == "-ngl" && i + 1 < argc) ngl = std::stoi(argv[++i]);
         else if (a == "--ckpt-budget-mb" && i + 1 < argc) ckpt_budget_mb = std::stoull(argv[++i]);
+        else if (a == "--chat-template" && i + 1 < argc) chat_template_override = argv[++i];
         else if (a == "--vocab-only") vocab_only = true;
     }
     if (model_path.empty()) {
-        std::cerr << "usage: llama-ref-worker -m <model.gguf> [-c 32768] [-ngl 999] [--vocab-only]\n";
+        std::cerr << "usage: llama-ref-worker -m <model.gguf> [-c 32768] [-ngl 999] [--chat-template <tmpl>] [--vocab-only]\n";
         return 2;
     }
 
-    if (!std::getenv("QWEN4_VERBOSE_LLAMA")) {
+    if (!std::getenv("QWEN4_VERBOSE_LLAMA") && !std::getenv("RT_VERBOSE_LLAMA")) {
         llama_log_set(quiet_log_cb, nullptr);
     }
 
@@ -326,13 +396,18 @@ int main(int argc, char ** argv) {
     auto mparams = llama_model_default_params();
     mparams.n_gpu_layers = ngl;
     mparams.vocab_only = vocab_only;
-    // Keep the 20B PLE n-gram table lazy-loaded so the 35B trunk fits comfortably in 32GB VRAM
+    // Lazy-loads auxiliary host tables when supported (e.g. Qwen4 PLE); no-op for standard models.
     mparams.lazy_mode = LLAMA_LAZY_MODE_AUTO;
 
     llama_model * model = llama_model_load_from_file(model_path.c_str(), mparams);
     if (!model) {
         std::cerr << "failed to load model: " << model_path << "\n";
         return 1;
+    }
+
+    int32_t n_ctx_train = llama_model_n_ctx_train(model);
+    if (n_ctx_train > 0 && ctx_size > (uint32_t)n_ctx_train) {
+        ctx_size = (uint32_t)n_ctx_train;
     }
 
     llama_context * ctx = nullptr;
@@ -361,13 +436,43 @@ int main(int argc, char ** argv) {
     st.n_batch = 512;
     st.ckpt_budget_bytes = ckpt_budget_mb * 1024ULL * 1024ULL;
 
-    // Emit ready handshake on stdout
+    // Discover chat template and model capabilities from GGUF metadata + upstream llama.cpp autoparser
+    st.chat_templates = common_chat_templates_init(model, chat_template_override);
+    json caps_json = json::object();
+    if (st.chat_templates) {
+        st.has_chat_template = common_chat_templates_was_explicit(st.chat_templates.get()) || !chat_template_override.empty();
+        try {
+            auto caps = common_chat_templates_get_caps(st.chat_templates.get());
+            caps_json = json::parse(caps.dump());
+            st.supports_tools = caps_json.value("supports_tools", false) || caps_json.value("supports_tool_calls", false);
+            st.supports_system_role = caps_json.value("supports_system_role", true);
+            st.supports_thinking = common_chat_templates_support_enable_thinking(st.chat_templates.get());
+        } catch (...) {}
+    }
+
+    std::string arch = model_meta_str(model, "general.architecture", "unknown");
+    std::string model_name = model_meta_str(model, "general.name", "");
+    std::string quant = extract_quant_label(model, model_path);
+    char desc_buf[256] = {};
+    llama_model_desc(model, desc_buf, sizeof(desc_buf));
+
     json ready = {
         {"type", "ready"},
         {"backend", "llama.cpp-ref"},
+        {"architecture", arch},
+        {"model_name", model_name},
+        {"model_desc", std::string(desc_buf)},
+        {"quant", quant},
         {"ctx_size", st.n_ctx},
+        {"n_ctx_train", n_ctx_train},
         {"n_vocab", st.n_vocab},
-        {"quant", "Q4_K_M"}
+        {"n_params", llama_model_n_params(model)},
+        {"model_size_bytes", llama_model_size(model)},
+        {"has_chat_template", st.has_chat_template},
+        {"supports_tools", st.supports_tools},
+        {"supports_thinking", st.supports_thinking},
+        {"supports_system_role", st.supports_system_role},
+        {"caps", caps_json},
     };
     std::cout << ready.dump() << "\n" << std::flush;
 
@@ -384,8 +489,10 @@ int main(int argc, char ** argv) {
         std::string cmd = req.value("cmd", "");
         if (cmd == "shutdown") {
             break;
+        } else if (cmd == "cancel") {
+            continue;
         } else if (cmd == "set_policy") {
-            st.cache_policy = req.value("policy", "checkpoint-aware");
+            st.cache_policy = req.value("policy", "ordinary-prefix");
             std::cout << json{{"ok", true}}.dump() << "\n" << std::flush;
         } else if (cmd == "reset") {
             llama_memory_clear(llama_get_memory(st.ctx), true);
@@ -396,15 +503,146 @@ int main(int argc, char ** argv) {
         } else if (cmd == "tokenize") {
             std::string text = req.value("text", "");
             bool parse_special = req.value("parse_special", false);
-            int32_t cap = (int32_t)text.size() + 32;
-            std::vector<llama_token> toks(cap);
-            int32_t n = llama_tokenize(st.vocab, text.c_str(), (int32_t)text.size(), toks.data(), cap, false, parse_special);
-            if (n < 0) {
-                toks.resize((size_t)(-n));
-                n = llama_tokenize(st.vocab, text.c_str(), (int32_t)text.size(), toks.data(), (int32_t)toks.size(), false, parse_special);
-            }
-            toks.resize((size_t)std::max(0, n));
+            bool add_special = req.value("add_special", false);
+            auto toks = tokenize_span(st.vocab, text, add_special, parse_special);
             std::cout << json{{"tokens", toks}}.dump() << "\n" << std::flush;
+        } else if (cmd == "detokenize") {
+            std::vector<llama_token> toks = req["tokens"].get<std::vector<llama_token>>();
+            std::string out;
+            for (auto t : toks) out += token_to_piece(st.vocab, t, true);
+            std::cout << json{{"text", out}}.dump(-1, ' ', false, json::error_handler_t::replace) << "\n" << std::flush;
+        } else if (cmd == "format_chat") {
+            try {
+                common_chat_templates_inputs inputs;
+                inputs.use_jinja = true;
+                inputs.add_generation_prompt = req.value("add_generation_prompt", true);
+                inputs.add_bos = llama_vocab_get_add_bos(st.vocab);
+                inputs.enable_thinking = req.value("enable_thinking", true);
+                inputs.reasoning_format = COMMON_REASONING_FORMAT_AUTO;
+
+                std::string effort = req.value("reasoning_effort", "");
+                if (!effort.empty()) {
+                    inputs.chat_template_kwargs["reasoning_effort"] = "\"" + effort + "\"";
+                }
+
+                // Parse messages
+                std::string folded_sys;
+                if (req.contains("messages") && req["messages"].is_array()) {
+                    for (const auto & mj : req["messages"]) {
+                        std::string role = mj.value("role", "user");
+                        std::string content = mj.value("content", "");
+                        if (!st.supports_system_role && (role == "system" || role == "developer")) {
+                            if (!folded_sys.empty()) folded_sys += "\n\n";
+                            folded_sys += content;
+                            continue;
+                        }
+                        common_chat_msg m;
+                        m.role = role;
+                        if (role == "user" && !folded_sys.empty()) {
+                            m.content = folded_sys + "\n\n" + content;
+                            folded_sys.clear();
+                        } else {
+                            m.content = content;
+                        }
+                        if (mj.contains("reasoning_content") && mj["reasoning_content"].is_string()) {
+                            m.reasoning_content = mj["reasoning_content"].get<std::string>();
+                        }
+                        if (mj.contains("tool_call_id") && mj["tool_call_id"].is_string()) {
+                            m.tool_call_id = mj["tool_call_id"].get<std::string>();
+                        }
+                        if (mj.contains("tool_calls") && mj["tool_calls"].is_array()) {
+                            for (const auto & tcj : mj["tool_calls"]) {
+                                common_chat_tool_call tc;
+                                tc.id = tcj.value("id", "");
+                                tc.name = tcj.value("name", "");
+                                if (tcj.contains("arguments")) {
+                                    if (tcj["arguments"].is_string()) tc.arguments = tcj["arguments"].get<std::string>();
+                                    else tc.arguments = tcj["arguments"].dump();
+                                }
+                                m.tool_calls.push_back(std::move(tc));
+                            }
+                        }
+                        inputs.messages.push_back(std::move(m));
+                    }
+                }
+                if (!folded_sys.empty()) {
+                    common_chat_msg m;
+                    m.role = "user";
+                    m.content = folded_sys;
+                    inputs.messages.push_back(std::move(m));
+                }
+
+                if (req.contains("tools") && req["tools"].is_array()) {
+                    for (const auto & tj : req["tools"]) {
+                        common_chat_tool t;
+                        t.name = tj.value("name", "");
+                        t.description = tj.value("description", "");
+                        if (tj.contains("parameters")) {
+                            t.parameters = tj["parameters"].is_string()
+                                ? tj["parameters"].get<std::string>()
+                                : tj["parameters"].dump();
+                        } else {
+                            t.parameters = "{}";
+                        }
+                        inputs.tools.push_back(std::move(t));
+                    }
+                }
+
+                common_chat_params applied = common_chat_templates_apply(st.chat_templates.get(), inputs);
+                auto toks = tokenize_chat_prompt(st.vocab, applied.prompt);
+
+                if (inputs.add_generation_prompt) {
+                    st.last_parser_params = common_chat_parser_params(applied);
+                    st.last_parser_params.parser = std::move(applied.parser);
+                    st.last_parser_params.generation_prompt = common_chat_input_tokenize(st.vocab, applied.generation_prompt);
+                    st.has_last_parser = true;
+                }
+
+                std::cout << json{
+                    {"tokens", toks},
+                    {"additional_stops", applied.additional_stops},
+                    {"format", common_chat_format_name(applied.format)},
+                    {"supports_tools", st.supports_tools},
+                    {"supports_thinking", st.supports_thinking},
+                }.dump(-1, ' ', false, json::error_handler_t::replace) << "\n" << std::flush;
+            } catch (const std::exception & e) {
+                std::cout << json{{"error", std::string("format_chat failed: ") + e.what()}}.dump() << "\n" << std::flush;
+            }
+        } else if (cmd == "parse_chat") {
+            try {
+                std::string text = req.value("text", "");
+                common_chat_input inp;
+                if (req.contains("token_ids") && req["token_ids"].is_array() && !req["token_ids"].empty()) {
+                    for (const auto & tid : req["token_ids"]) {
+                        llama_token t = tid.get<llama_token>();
+                        inp.append(token_to_piece(st.vocab, t, true), t);
+                    }
+                } else {
+                    inp = common_chat_input(text);
+                }
+                common_chat_msg parsed;
+                if (st.has_last_parser) {
+                    parsed = common_chat_parse(inp, false, st.last_parser_params);
+                } else {
+                    parsed.role = "assistant";
+                    parsed.content = text;
+                }
+                json tcs = json::array();
+                for (const auto & tc : parsed.tool_calls) {
+                    tcs.push_back({
+                        {"id", tc.id},
+                        {"name", tc.name},
+                        {"arguments", tc.arguments},
+                    });
+                }
+                std::cout << json{
+                    {"content", parsed.content},
+                    {"reasoning", parsed.reasoning_content},
+                    {"tool_calls", tcs},
+                }.dump(-1, ' ', false, json::error_handler_t::replace) << "\n" << std::flush;
+            } catch (const std::exception & e) {
+                std::cout << json{{"error", std::string("parse_chat failed: ") + e.what()}}.dump() << "\n" << std::flush;
+            }
         } else if (cmd == "prefill") {
             std::vector<llama_token> tokens = req["tokens"].get<std::vector<llama_token>>();
             std::string policy = req.value("policy", st.cache_policy);
@@ -427,7 +665,7 @@ int main(int argc, char ** argv) {
                 std::cout << json{{"error", "null logits pointer"}}.dump() << "\n" << std::flush;
                 continue;
             }
-            std::string out_path = "/tmp/qwen4_ref_logits_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".bin";
+            std::string out_path = "/tmp/rt_ref_logits_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".bin";
             std::ofstream ofs(out_path, std::ios::binary);
             ofs.write(reinterpret_cast<const char *>(logits), (std::streamsize)st.n_vocab * sizeof(float));
             ofs.close();
@@ -491,6 +729,15 @@ int main(int argc, char ** argv) {
             int top_k = req.value("top_k", 20);
             uint64_t seed = req.value("seed", (uint64_t)42);
             int max_tokens = req.value("max_tokens", 1024);
+            std::vector<std::string> stops;
+            if (req.contains("stops") && req["stops"].is_array()) {
+                for (const auto & s : req["stops"]) {
+                    if (s.is_string()) {
+                        std::string sv = s.get<std::string>();
+                        if (!sv.empty()) stops.push_back(std::move(sv));
+                    }
+                }
+            }
 
             json rec = reconcile_state(st, tokens, policy);
             if (rec.contains("error")) {
@@ -512,8 +759,13 @@ int main(int argc, char ** argv) {
             size_t gen_count = 0;
             size_t decode_steps_done = 0;
             double emit_ipc_ms = 0.0;
+            std::string accumulated_text;
 
             for (int step = 0; step < max_tokens; ++step) {
+                if (poll_cancel_from_stdin()) {
+                    finish_reason = "cancelled";
+                    break;
+                }
                 llama_synchronize(st.ctx);
                 const float * logits = llama_get_logits_ith(st.ctx, -1);
                 llama_token next = sample_from_logits(logits, st.n_vocab, temp, top_p, top_k, rng);
@@ -527,13 +779,30 @@ int main(int argc, char ** argv) {
                     t_last_tok = now;
                 }
 
-                if (llama_vocab_is_eog(st.vocab, next) || next == 248046 || next == 248044) {
+                if (llama_vocab_is_eog(st.vocab, next)) {
                     finish_reason = "stop";
                     break;
                 }
 
                 auto t_emit0 = Clock::now();
-                std::string piece = token_to_piece(st.vocab, next);
+                std::string piece = token_to_piece(st.vocab, next, true);
+                accumulated_text += piece;
+
+                // Check template-derived stop strings (model-agnostic)
+                bool hit_stop = false;
+                for (const auto & stop_s : stops) {
+                    if (accumulated_text.size() >= stop_s.size() &&
+                        accumulated_text.compare(accumulated_text.size() - stop_s.size(), stop_s.size(), stop_s) == 0) {
+                        accumulated_text.resize(accumulated_text.size() - stop_s.size());
+                        hit_stop = true;
+                        break;
+                    }
+                }
+                if (hit_stop) {
+                    finish_reason = "stop";
+                    break;
+                }
+
                 std::cout << json{{"type", "token"}, {"id", next}, {"text", piece}}.dump(-1, ' ', false, json::error_handler_t::replace) << "\n" << std::flush;
                 emit_ipc_ms += ms_since(t_emit0);
                 gen_count++;
@@ -591,9 +860,10 @@ int main(int argc, char ** argv) {
             std::cout << json{
                 {"type", "done"},
                 {"finish_reason", finish_reason},
+                {"text", accumulated_text},
                 {"reconcile", rec},
                 {"metrics", metrics}
-            }.dump() << "\n" << std::flush;
+            }.dump(-1, ' ', false, json::error_handler_t::replace) << "\n" << std::flush;
         }
     }
 

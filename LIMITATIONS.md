@@ -1,28 +1,45 @@
-# Documented Limitations & Experimental Validation Status
+# Limitations & Explicit Scope Boundaries (`rt` v0.1.0)
 
-In accordance with PRD Sections 4, 15, and 17, every unsupported capability and unmeasured production claim is documented explicitly below.
+`rt` is intentionally minimal. Every unsupported capability, architectural tradeoff, and experimental caveat is documented explicitly below rather than hidden behind fallbacks or aspirational claims.
 
-## 1. Production 40-Layer `Qwen4-35B-A3B` Validation Status & Experimental Caveats
-- **Implementation & experimental validation milestones:** **Reached** on all 3 SHA-256-verified shards of `ggml-org/Qwen4-35B-A3B-GGUF` (`Q4_K_M`, `32.90 GB`), executed on NVIDIA RTX 5090 (32 GB VRAM) under WSL2 Ubuntu 26.04 (CUDA 13.3) across `NativeCudaEngine`, pinned `llama.cpp` (`e86f02bc`), the interactive Ratatui TUI (`qwen4-rt`), and the 7-condition × 20-task `bwrap`-isolated agent suite (`140` episodes, archived in `results/35b_final/`).
-- **Single-trial statistical power (`trials = 1`) & wall-clock sensitivity:** Because each full 20-task native CUDA sweep takes ~15–20 minutes on the unoptimized native kernels, Conditions `A–F` were executed at `trials = 1` (`temperature = 0.0`, `seed = 42`). Even at `temperature = 0.0`, live wall-clock fields (`elapsed_ms` in tool outputs and `elapsed={:.1}s` in the meter footer) inject slight token-level differences across runs that can flip multi-turn greedy trajectories (observed in `tdd_03_expr_eval` on `B`, `fix_04_multi_module_trace` / `sci_03_signal_peak_freq` on `E`, and `fix_02_lru_cache` on `F`). Do not over-interpret small aggregate differences across single-trial conditions.
-- **No voluntary transcript editing within 16K context:** Across all 80 Freehand episodes (`B, D, E, F`), `Qwen4-35B-A3B` executed `0` edits to `transcript.json` (peak active context stayed `≤ 5,633 / 16,384` tokens because Bash filtering avoided context bloat). Consequently, end-to-end agent runs did not exercise the positive regime of H2/H3; H2's `8.16×–10.50×` net speedup is established only in deterministic context-edit microbenchmarks (`04_context_native_35b.json`), whereas end-to-end H2 (`E` vs `D`) and H3 (`F` vs `E`/`D`) were negative.
-- **Post-hoc-diagnosed `CheckpointAware` exact-match branch-ordering defect (`crates/qwen4-core/src/native/mod.rs:1504–1533`):** During post-run telemetry audit of `05_agent_E.jsonl` and `05_agent_F.jsonl`, we found that `reconcile_and_prefill` placed its exact-match short-circuit (`common == prev_len && prev_len == cur_len`) *after* `find_best_compatible` (which requires `n < target.len()`). When `harness.rs:375` reconciled the identical `boundary_toks` already prefilled by `harness.rs:606`, `CheckpointAware` rolled back to `turn_N_assistant` (`~7 ms` restore) and re-prefilled the prior tool output (`~65` tokens, `+23%` cumulative prefill tokens / `~0.8 s/task`), plus saved a duplicate boundary checkpoint. The raw measured `E`/`F` runs are reported unmodified without post-hoc re-rolling; fixing this branch ordering is a trivial future cleanup.
-- **Native CUDA throughput gap vs `llama.cpp`:** `NativeCudaEngine` reaches `191–205 tok/s` prefill and `24–54 tok/s` decode (`7.25×` slower end-to-end than `llama.cpp`'s `6,569–8,381 tok/s` prefill and `155–169 tok/s` decode) because routed MoE and projections use unbatched GEMV kernels without cuBLAS/Tensor-Core GEMM prefill batching or CUDA graphs. The `32,768`-token `native-cuda` throughput point was omitted from `03_bench_native_*` (`~171 s` for one prompt at `~191 tok/s`), though `ctx=32768` VRAM residency (`24.02 GB`) was verified directly.
+---
 
-## 2. Quantization Precision & Autoregressive MoE Divergence (Observed at 40-Layer Scale)
-- `NativeCudaEngine` dequantizes quantized weights (`Q4_K`, `Q5_K`, `Q6_K`, `Q8_0`, `Q5_0`, `Q4_0`) directly against FP32 activations, whereas `llama.cpp` quantizes activations to 8-bit (`Q8_1` on GPU / `Q8_K` on CPU).
-- On production 40-layer `Qwen4-35B-A3B-Q4_K_M` (`02_fidelity_35b.json`), teacher-forced logits agree closely (`KL = 1.87e-6..3.09e-6` at `171–176` tokens, `top1 = 100%`, `top5 = 5/5`, `top10 = 9–10/10`, `RMSE = 0.27–0.39`), and free-running 128-token greedy trajectories match for **`42–43` consecutive tokens** before diverging on near-tie synonyms (`" implementation"` vs `" design"`, `"/st"` vs `"/set"`). Both backends achieved `100%` (`20/20`) task pass rates on `A/B/B_noedit/C/D`.
-- On `llama.cpp`'s own `04_context_llamaref_35b.json`, incremental/restored prefills exhibited batch-size-dependent `Q8_1` drift against single-shot fresh prefill (`KL = 0.045–0.405`, `2/9` `top1` flips), whereas `NativeCudaEngine`'s FP32-activation path achieved exact `0.00e0` bit-for-bit invariance across all `9/9` edit cases.
+## 1. Distribution & Footprint Boundaries
 
-## 3. Unsupported Qwen4 Model Capabilities (Explicitly Deferred)
-- **Multimodal inputs (vision / video / audio):** Text-only inference is implemented. Image/video encoder tensors (`mmproj`), 3D M-RoPE spatial/temporal positions (`y`/`x` distinct from `t`), and image-token embeddings are unsupported and fail explicitly.
-- **MTP (Multi-Token Prediction) speculative decoding:** MTP tensors are accounted for in `qwen4-rt inspect`, but native speculative decoding is deferred until full 35B autoregressive profiling establishes whether MTP improves local decode throughput.
-- **Higher-precision BF16/F16 full-35B checkpoint comparison:** A full BF16 `Qwen4-35B-A3B` checkpoint totals **~111 GB** (~70 GB for the ~35B main trunk & MoE weights plus ~41 GB for the 20.48B-parameter `160M × 128` PLE n-gram table), exceeding 32 GB VRAM without heavy host offloading; differential fidelity targets the verified `Q4_K_M` GGUF against pinned `llama.cpp` (`e86f02bc`).
-- **Unsupported quantization types:** `NativeCudaEngine` supports `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q4_K`, `Q5_K`, `Q6_K` on GPU and those plus `IQ4_NL` for host PLE/token embeddings. Any other GGML quant type fails explicitly on load (`weights.rs` / `ple.rs`) with no silent substitution.
+- **Application executables vs complete distributions:** The `< 10 MB` cap applies strictly to the stripped application executables (`bin/rt-bin` + `bin/llama-ref-worker` = **5.27 MiB**, `5,528,568 bytes`). It does **not** include the required `llama.cpp`/`ggml` inference libraries (`91.28 MiB`, making the `lite` distribution `96.56 MiB` unpacked / `61.73 MiB` `.tar.gz`), the optional bundled NVIDIA CUDA 13.3 runtime (`546.20 MiB`, making `standalone` `642.76 MiB` unpacked / `453.13 MiB` `.tar.gz`), or external GGUF model weights (2.5–32.9 GB per model).
+- **Target platform:** Release archives target Linux x86_64 with NVIDIA CUDA 13.x (compiled for Blackwell `sm_120` in the reference build; rebuild `llama.cpp` via `scripts/build_llamacpp.sh` with appropriate `CMAKE_CUDA_ARCHITECTURES` for older GPUs or CPU-only builds). macOS Metal, Vulkan, ROCm, and native Windows builds are not packaged in v0.1.0.
+- **Host NVIDIA driver required:** Neither `lite` nor `standalone` bundles the host kernel driver (`libcuda.so.1`). In `lite`, the host must also expose compatible CUDA 13.x runtime libraries (`libcudart.so.13`, `libcublas.so.13`, `libcublasLt.so.13`); missing libraries are caught cleanly by the POSIX launcher preflight check with exit code `127`.
 
-## 4. Explicitly Deferred Product Scope
-- Non-Qwen4 model architectures
-- Generalized CPU-only inference backend (non-CUDA build supports CLI/agent/session/`llama-ref` only)
-- WASM, distributed multi-GPU serving, multi-user batching, OpenAI-compatible HTTP server
-- CUDA graph capture (deferred until real 35B decode profiling establishes launch overhead)
-- Plugin ecosystems, MCP servers, vector databases, sub-agent orchestration, web UI
+---
+
+## 2. Model Compatibility & Tool-Calling Reality
+
+- **Model-agnostic inference, capability-dependent agency:** `rt` delegates tokenization, chat templates, stop strings, and upstream tool-call parsing to `llama.cpp` (`libllama-common.so.1`). Any GGUF model supported by pinned `llama.cpp` (`e86f02bc`) can run ordinary generation (`rt run`, `rt chat`, `rt worker`).
+- **Models without native tool calling:** Small or non-tool-tuned models (e.g., `Gemma-3-4B-IT`, `DeepSeek-R1-Distill-Qwen-7B`) do not advertise native tool schemas in their GGUF chat templates. `rt` detects `supports_tools = false` automatically, allows ordinary generation and chat, and does **not** fabricate fragile per-model regex shims.
+- **Chat template overrides:** Models with missing or non-standard embedded templates require `--chat-template <name-or-file>`.
+- **Text-only scope:** Multimodal encoders (`mmproj`), vision/audio inputs, image/video token embeddings, and Multi-Token Prediction (MTP) speculative decoding are unsupported and fail explicitly.
+
+---
+
+## 3. Experimental Native CUDA Backend (`--backend native-cuda`)
+
+- **Qwen4-only scope:** The Rust-native CUDA backend supports only the `qwen4exp` hybrid architecture (40-layer Qwen4-35B-A3B and reduced synthetic checkpoints) and is retained strictly as an experimental research backend (`--backend native-cuda`). Production execution defaults to `--backend llama-ref`.
+- **Throughput gap vs `llama.cpp`:** On 40-layer `Qwen4-35B-A3B-Q4_K_M`, `native-cuda` achieves `~191–205 tok/s` prefill and `~24–54 tok/s` decode because routed MoE and projections use unbatched GEMV kernels without Tensor-Core GEMM prefill batching or CUDA graphs.
+- **Supported GGML quantizations (`native-cuda`):** Supports `F32`, `F16`, `BF16`, `Q4_0`, `Q5_0`, `Q8_0`, `Q4_K`, `Q5_K`, `Q6_K` on GPU and those plus `IQ4_NL` for host PLE/token embeddings. Other GGML quantizations fail explicitly on load.
+
+---
+
+## 4. Context Editing, Hybrid Checkpointing & Numerical Fidelity
+
+- **Checkpointing economics are workload-dependent:** After fixing the exact-match branch-ordering defect in `native-cuda` and `llama-ref`, `native-cuda` achieves exact `0.00e0` max logit diff across all 9 context-edit microbenchmark cases and a **10.6× net speedup** (save-inclusive) on mid-history checkpoint-boundary edits (`302.8 ms` vs `3,195.3 ms`). On production `llama-ref`, however, prefill runs at `~8,900 tok/s` while saving 5 full hybrid state snapshots costs `171–278 ms`, making `CheckpointAware` slower than fresh prefill on short contexts (`~630` tokens). `rt` therefore defaults to `OrdinaryPrefix` and keeps checkpointing optional (`--cache-policy checkpoint-aware`).
+- **Upstream `llama.cpp` `qwen4exp` state restore drift:** On 40-layer `Qwen4-35B-A3B`, upstream `llama.cpp`'s `llama_state_seq_set_data` introduces `4.1–6.4` max abs logit drift (`KL = 0.04–0.40`) relative to single-shot fresh prefill, whereas `native-cuda`'s FP32-activation checkpointing is bit-exact (`0.00e0`).
+- **Voluntary transcript editing:** Under normal working contexts (`<= 32K`) and even under tight memory pressure (`-c 6144`), strong models using a single Bash tool frequently keep context compact via shell filtering (`grep`, `head`, `python3`) rather than rewriting `transcript.json`. All voluntary edit counts (including zero) are reported transparently in `docs/RESEARCH.md`.
+
+---
+
+## 5. Explicitly Out of Scope (Non-Goals)
+
+- OpenAI-compatible HTTP server, REST daemon, or multi-user request scheduler
+- Additional inference backends (vLLM, SGLang, ONNX, Ollama integration)
+- Built-in MCP client/server runtime, vector databases, RAG pipelines, or multi-agent orchestration frameworks
+- Browser UI, Electron wrapper, or cloud telemetry

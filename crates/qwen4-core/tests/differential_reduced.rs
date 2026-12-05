@@ -240,13 +240,16 @@ fn run_differential_suite_for_model(
 
 #[test]
 fn reduced_model_differential_f32_and_q4km_long_seq_decode_and_repeated_edits() {
-    let f32_path = if Path::new("/home/b4ph/.cache/qwen4-test/mini_qwen4exp.gguf").is_file() {
-        Path::new("/home/b4ph/.cache/qwen4-test/mini_qwen4exp.gguf")
+    let home = std::path::PathBuf::from(std::env::var("HOME").unwrap_or_else(|_| ".".into()));
+    let f32_home = home.join(".cache/qwen4-test/mini_qwen4exp.gguf");
+    let q4km_home = home.join(".cache/qwen4-test/mini_qwen4exp_q4km.gguf");
+    let f32_path = if f32_home.is_file() {
+        f32_home.as_path()
     } else {
         Path::new("/tmp/mini_qwen4exp.gguf")
     };
-    let q4km_path = if Path::new("/home/b4ph/.cache/qwen4-test/mini_qwen4exp_q4km.gguf").is_file() {
-        Path::new("/home/b4ph/.cache/qwen4-test/mini_qwen4exp_q4km.gguf")
+    let q4km_path = if q4km_home.is_file() {
+        q4km_home.as_path()
     } else {
         Path::new("/tmp/mini_qwen4exp_q4km.gguf")
     };

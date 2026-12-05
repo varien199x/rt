@@ -2,7 +2,7 @@ import urllib.request
 import json
 import os
 
-OUT = r"C:\Users\npitt\.gemini\antigravity\scratch\qwen4-freehand\ground_truth"
+OUT = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(OUT, exist_ok=True)
 
 def fetch(url):
