@@ -585,7 +585,7 @@ fn cmd_doctor(cli: &Cli, as_json: bool) -> Result<()> {
         "model_exists": model.as_ref().map(|p| p.is_file()).unwrap_or(false),
         "llama_ref_worker": worker.display().to_string(),
         "llama_ref_worker_exists": worker.is_file(),
-        "native_cuda_compiled": cfg!(feature = "cuda"),
+        "native_cuda_compiled": qwen4_core::native::is_cuda_compiled(),
     });
     if as_json {
         println!("{}", serde_json::to_string_pretty(&doc)?);
@@ -959,7 +959,7 @@ fn cmd_eval(cli: &Cli, model_path: &Path, suite: &str, out: Option<&Path>) -> Re
             drop(ref_eng);
 
             let mut traj_reports = Vec::new();
-            if cfg!(feature = "cuda") {
+            if qwen4_core::native::is_cuda_compiled() {
                 let mut native_eng = NativeCudaEngine::load(model_path, cli.ctx, CachePolicy::FreshPrefill, budget)?;
                 for (i, (toks, rl)) in ref_logits_list.iter().enumerate() {
                     native_eng.reset_state()?;

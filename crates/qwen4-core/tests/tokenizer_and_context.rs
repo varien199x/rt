@@ -192,7 +192,9 @@ fn real_qwen4_248k_tokenizer_matches_pinned_llamacpp_exact() {
         }
     }
 
-    let _ = writeln!(stdin, "{{\"cmd\":\"quit\"}}");
+    let _ = writeln!(stdin, "{{\"cmd\":\"shutdown\"}}");
+    let _ = stdin.flush();
+    drop(stdin);
     let _ = child.wait();
 
     assert!(

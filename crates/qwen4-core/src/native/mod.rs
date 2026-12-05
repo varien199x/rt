@@ -137,6 +137,10 @@ impl ScratchBufs {
     }
 }
 
+pub fn is_cuda_compiled() -> bool {
+    cfg!(feature = "cuda")
+}
+
 /// Genuine Rust-native CUDA/Blackwell Qwen4-35B-A3B inference engine.
 pub struct NativeCudaEngine {
     gguf: GgufModel,

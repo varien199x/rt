@@ -1194,7 +1194,9 @@ __global__ void k_qsa_select_topk_blocks(
             if (lane == 0) s_total = w;
         }
         __syncthreads();
-        return s_total;
+        uint32_t res = s_total;
+        __syncthreads();
+        return res;
     };
 
     // Count finite (causally visible) blocks
@@ -1295,6 +1297,7 @@ __global__ void k_qsa_sparse_gqa_gated(
     float q_val = qh[d];
 
     __shared__ float smem[8];
+    __shared__ float s_score;
     int lane = d & 31;
     int warp = d >> 5;
 
@@ -1312,10 +1315,11 @@ __global__ void k_qsa_sparse_gqa_gated(
         if (warp == 0) {
             float s = (lane < 8) ? smem[lane] : 0.0f;
             s = warp_reduce_sum(s);
-            if (lane == 0) smem[0] = s * scale;
+            if (lane == 0) s_score = s * scale;
         }
         __syncthreads();
-        float score = smem[0];
+        float score = s_score;
+        __syncthreads();
         float new_max = fmaxf(m_max, score);
         float alpha = (m_max == -INFINITY) ? 0.0f : expf(m_max - new_max);
         float beta = expf(score - new_max);
@@ -1366,26 +1370,28 @@ __global__ void k_moe_router_topk(
     // Softmax across 256 experts
     float mx = warp_reduce_max(v);
     __shared__ float smem[8];
+    __shared__ float s_max;
+    __shared__ float s_sum;
     int lane = tid & 31, warp = tid >> 5;
     if (lane == 0) smem[warp] = mx;
     __syncthreads();
     if (warp == 0) {
         float m = (lane < 8) ? smem[lane] : -INFINITY;
         m = warp_reduce_max(m);
-        if (lane == 0) smem[0] = m;
+        if (lane == 0) s_max = m;
     }
     __syncthreads();
-    float ex = (tid < n_expert) ? expf(v - smem[0]) : 0.0f;
+    float ex = (tid < n_expert) ? expf(v - s_max) : 0.0f;
     float sum = warp_reduce_sum(ex);
     if (lane == 0) smem[warp] = sum;
     __syncthreads();
     if (warp == 0) {
         float s = (lane < 8) ? smem[lane] : 0.0f;
         s = warp_reduce_sum(s);
-        if (lane == 0) smem[0] = s;
+        if (lane == 0) s_sum = s;
     }
     __syncthreads();
-    vals[tid] = ex / smem[0];
+    vals[tid] = ex / s_sum;
     __syncthreads();
 
     // Thread 0 picks exact top-K and normalizes (256 * 8 = 2048 ops, <2us)
