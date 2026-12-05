@@ -1,0 +1,119 @@
+{
+  "doctor_lite_profile": "lite",
+  "doctor_standalone_profile": "standalone",
+  "greedy_checks": [
+    {
+      "name": "arith",
+      "exact_text_match": true,
+      "lite_tokens": 3,
+      "standalone_tokens": 3,
+      "text_preview": "391"
+    },
+    {
+      "name": "rust_code",
+      "exact_text_match": true,
+      "lite_tokens": 22,
+      "standalone_tokens": 22,
+      "text_preview": "```rust\nfn sq(x: i64) -> i64 { x * x }\n```"
+    },
+    {
+      "name": "reasoning",
+      "exact_text_match": true,
+      "lite_tokens": 60,
+      "standalone_tokens": 60,
+      "text_preview": "A hash function converts the key into an integer that directly computes the index of a slot in a fixed-size array, givin"
+    }
+  ],
+  "raw_logit_checks_lite_vs_standalone": [
+    {
+      "vocab": 248320,
+      "max_abs_diff": 0.0,
+      "rmse": 0.0,
+      "kl_div": 0.0,
+      "top1_match": true,
+      "top1_lite": 899,
+      "top1_standalone": 899,
+      "top10_overlap": 10
+    },
+    {
+      "vocab": 248320,
+      "max_abs_diff": 0.0,
+      "rmse": 0.0,
+      "kl_div": 0.0,
+      "top1_match": true,
+      "top1_lite": 220,
+      "top1_standalone": 220,
+      "top10_overlap": 10
+    }
+  ],
+  "experimental_native_cuda_smoke": {
+    "exact_text_match": true,
+    "text": "4"
+  },
+  "throughput_comparison": [
+    {
+      "prompt_len": 128,
+      "lite_prefill_tps": 586.2,
+      "standalone_prefill_tps": 685.5,
+      "prefill_delta_pct": -14.49,
+      "lite_decode_tps": 171.3,
+      "standalone_decode_tps": 174.0,
+      "decode_delta_pct": -1.59,
+      "lite_p50_itl_ms": 5.38,
+      "standalone_p50_itl_ms": 5.23,
+      "lite_vram_gb": 27.4,
+      "standalone_vram_gb": 27.4,
+      "lite_rss_gb": 1.7,
+      "standalone_rss_gb": 1.7
+    },
+    {
+      "prompt_len": 512,
+      "lite_prefill_tps": 7662.8,
+      "standalone_prefill_tps": 7815.2,
+      "prefill_delta_pct": -1.95,
+      "lite_decode_tps": 172.9,
+      "standalone_decode_tps": 173.2,
+      "decode_delta_pct": -0.16,
+      "lite_p50_itl_ms": 5.33,
+      "standalone_p50_itl_ms": 5.29,
+      "lite_vram_gb": 27.4,
+      "standalone_vram_gb": 27.41,
+      "lite_rss_gb": 1.7,
+      "standalone_rss_gb": 1.7
+    },
+    {
+      "prompt_len": 2048,
+      "lite_prefill_tps": 8455.3,
+      "standalone_prefill_tps": 8606.3,
+      "prefill_delta_pct": -1.76,
+      "lite_decode_tps": 165.5,
+      "standalone_decode_tps": 170.4,
+      "decode_delta_pct": -2.88,
+      "lite_p50_itl_ms": 5.57,
+      "standalone_p50_itl_ms": 5.37,
+      "lite_vram_gb": 27.38,
+      "standalone_vram_gb": 27.41,
+      "lite_rss_gb": 1.7,
+      "standalone_rss_gb": 1.7
+    },
+    {
+      "prompt_len": 8192,
+      "lite_prefill_tps": 8827.5,
+      "standalone_prefill_tps": 8946.1,
+      "prefill_delta_pct": -1.33,
+      "lite_decode_tps": 167.3,
+      "standalone_decode_tps": 169.8,
+      "decode_delta_pct": -1.5,
+      "lite_p50_itl_ms": 5.45,
+      "standalone_p50_itl_ms": 5.43,
+      "lite_vram_gb": 27.38,
+      "standalone_vram_gb": 27.41,
+      "lite_rss_gb": 1.7,
+      "standalone_rss_gb": 1.7
+    }
+  ],
+  "load_time_ms": {
+    "lite": 2262.7,
+    "standalone": 2431.0
+  }
+}

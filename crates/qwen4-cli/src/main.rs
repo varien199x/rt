@@ -579,11 +579,212 @@ fn cmd_inspect(path: &Path, as_json: bool) -> Result<()> {
     Ok(())
 }
 
+fn parse_ldd_output(raw: &str, bundled_lib_dir: Option<&Path>) -> (Vec<Value>, Vec<String>, Vec<String>) {
+    let mut libs = Vec::new();
+    let mut missing = Vec::new();
+    let mut incompatible = Vec::new();
+
+    for line in raw.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        // Catch version/ABI incompatibility messages emitted by ld.so / ldd
+        if trimmed.contains("version `")
+            || trimmed.contains("not a dynamic executable")
+            || trimmed.contains("wrong ELF class")
+            || trimmed.contains("cannot open shared object file")
+        {
+            incompatible.push(trimmed.to_string());
+            continue;
+        }
+        if let Some((name_part, rest)) = trimmed.split_once("=>") {
+            let soname = name_part.trim().to_string();
+            let target = rest.split('(').next().unwrap_or("").trim().to_string();
+            if target == "not found" || target.is_empty() {
+                missing.push(soname.clone());
+                libs.push(json!({
+                    "soname": soname,
+                    "status": "missing",
+                    "resolved_path": Value::Null,
+                    "source": "missing",
+                }));
+            } else {
+                let is_bundled = bundled_lib_dir
+                    .map(|dir| Path::new(&target).starts_with(dir))
+                    .unwrap_or(false);
+                libs.push(json!({
+                    "soname": soname,
+                    "status": "ok",
+                    "resolved_path": target,
+                    "source": if is_bundled { "bundled" } else { "host" },
+                }));
+            }
+        }
+    }
+    (libs, missing, incompatible)
+}
+
+fn inspect_binary_deps(bin_path: &Path, bundled_lib_dir: Option<&Path>) -> Value {
+    if !bin_path.is_file() {
+        return json!({
+            "path": bin_path.display().to_string(),
+            "exists": false,
+            "status": "missing_binary",
+            "libraries": [],
+            "missing_libraries": [],
+            "incompatible_libraries": [format!("binary not found: {}", bin_path.display())],
+        });
+    }
+    match std::process::Command::new("ldd").arg(bin_path).output() {
+        Ok(out) => {
+            let combined = format!(
+                "{}\n{}",
+                String::from_utf8_lossy(&out.stdout),
+                String::from_utf8_lossy(&out.stderr)
+            );
+            let (libs, missing, mut incompatible) = parse_ldd_output(&combined, bundled_lib_dir);
+            if !out.status.success() && missing.is_empty() && incompatible.is_empty() {
+                incompatible.push(format!("ldd exited with status {}", out.status));
+            }
+            // Verify CUDA runtime SONAME family consistency (expect CUDA 13.x runtime if CUDA libs present)
+            let cuda_sonames: Vec<&str> = libs
+                .iter()
+                .filter_map(|l| l.get("soname").and_then(Value::as_str))
+                .filter(|s| s.starts_with("libcudart.so.") || s.starts_with("libcublas.so.") || s.starts_with("libcublasLt.so."))
+                .collect();
+            let cuda_majors: std::collections::BTreeSet<&str> = cuda_sonames
+                .iter()
+                .filter_map(|s| s.rsplit('.').next())
+                .collect();
+            if cuda_majors.len() > 1 {
+                incompatible.push(format!(
+                    "mixed CUDA runtime major versions resolved: {:?}",
+                    cuda_sonames
+                ));
+            }
+            let status = if !missing.is_empty() {
+                "missing_dependencies"
+            } else if !incompatible.is_empty() {
+                "incompatible_dependencies"
+            } else {
+                "ok"
+            };
+            json!({
+                "path": bin_path.display().to_string(),
+                "exists": true,
+                "status": status,
+                "libraries": libs,
+                "missing_libraries": missing,
+                "incompatible_libraries": incompatible,
+            })
+        }
+        Err(e) => json!({
+            "path": bin_path.display().to_string(),
+            "exists": true,
+            "status": "probe_unavailable",
+            "error": format!("failed to run ldd: {e}"),
+            "libraries": [],
+            "missing_libraries": [],
+            "incompatible_libraries": [],
+        }),
+    }
+}
+
 fn cmd_doctor(cli: &Cli, as_json: bool) -> Result<()> {
     let (gpu_name, vram_used, vram_total) = query_gpu_memory();
     let model = cli.model.clone().or_else(default_model_path);
     let worker = LlamaRefEngine::default_worker_path();
+    let current_exe = std::env::current_exe().ok();
+    let bundled_lib_dir = current_exe
+        .as_ref()
+        .and_then(|p| p.parent())
+        .map(|d| d.join("lib"))
+        .filter(|d| d.is_dir());
+
+    let rt_deps = current_exe
+        .as_deref()
+        .map(|p| inspect_binary_deps(p, bundled_lib_dir.as_deref()))
+        .unwrap_or_else(|| json!({"status": "probe_unavailable"}));
+    let worker_deps = inspect_binary_deps(&worker, bundled_lib_dir.as_deref());
+
+    let mut missing_all: Vec<String> = Vec::new();
+    let mut incompatible_all: Vec<String> = Vec::new();
+    for dep in [&rt_deps, &worker_deps] {
+        if let Some(arr) = dep.get("missing_libraries").and_then(Value::as_array) {
+            for v in arr {
+                if let Some(s) = v.as_str() {
+                    if !missing_all.iter().any(|x| x == s) {
+                        missing_all.push(s.to_string());
+                    }
+                }
+            }
+        }
+        if let Some(arr) = dep.get("incompatible_libraries").and_then(Value::as_array) {
+            for v in arr {
+                if let Some(s) = v.as_str() {
+                    if !incompatible_all.iter().any(|x| x == s) {
+                        incompatible_all.push(s.to_string());
+                    }
+                }
+            }
+        }
+    }
+
+    // Detect distribution profile from bundled library layout
+    let has_bundled_llama = worker_deps
+        .get("libraries")
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter().any(|l| {
+                l.get("soname").and_then(Value::as_str) == Some("libllama.so.1")
+                    && l.get("source").and_then(Value::as_str) == Some("bundled")
+            })
+        })
+        .unwrap_or(false);
+    let has_bundled_cuda = worker_deps
+        .get("libraries")
+        .and_then(Value::as_array)
+        .map(|arr| {
+            arr.iter().any(|l| {
+                l.get("soname")
+                    .and_then(Value::as_str)
+                    .map(|s| s.starts_with("libcudart.so.") || s.starts_with("libcublas.so."))
+                    .unwrap_or(false)
+                    && l.get("source").and_then(Value::as_str) == Some("bundled")
+            })
+        })
+        .unwrap_or(false);
+    let distribution_profile = if has_bundled_llama && has_bundled_cuda {
+        "standalone"
+    } else if has_bundled_llama {
+        "lite"
+    } else {
+        "dev"
+    };
+
+    let mut diagnostics: Vec<String> = Vec::new();
+    for m in &missing_all {
+        if m.starts_with("libcudart") || m.starts_with("libcublas") {
+            diagnostics.push(format!(
+                "missing CUDA runtime library {m}: install a compatible host CUDA 13.x runtime or use the `standalone` distribution profile"
+            ));
+        } else if m == "libcuda.so.1" {
+            diagnostics.push(
+                "missing NVIDIA driver library libcuda.so.1: install or expose the host NVIDIA GPU driver".to_string(),
+            );
+        } else {
+            diagnostics.push(format!("missing required shared library {m}"));
+        }
+    }
+    for inc in &incompatible_all {
+        diagnostics.push(format!("incompatible library or binary: {inc}"));
+    }
+
+    let healthy = worker.is_file() && missing_all.is_empty() && incompatible_all.is_empty();
     let doc = json!({
+        "healthy": healthy,
+        "distribution_profile": distribution_profile,
         "gpu": gpu_name,
         "vram_used_mib": vram_used / (1024 * 1024),
         "vram_total_mib": vram_total / (1024 * 1024),
@@ -592,6 +793,13 @@ fn cmd_doctor(cli: &Cli, as_json: bool) -> Result<()> {
         "llama_ref_worker": worker.display().to_string(),
         "llama_ref_worker_exists": worker.is_file(),
         "native_cuda_compiled": qwen4_core::native::is_cuda_compiled(),
+        "missing_libraries": missing_all,
+        "incompatible_libraries": incompatible_all,
+        "diagnostics": diagnostics,
+        "dependencies": {
+            "qwen4_rt": rt_deps,
+            "llama_ref_worker": worker_deps,
+        },
     });
     if as_json {
         println!("{}", serde_json::to_string_pretty(&doc)?);
@@ -1143,4 +1351,27 @@ fn build_context_edit_cases() -> Vec<(&'static str, Vec<ChatMessage>, Vec<ChatMe
         ("edit_across_checkpoint_boundary", longer_before, cross_ckpt_edit),
         ("edit_causing_non_prefix_token_shift", full, non_prefix_shift),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn doctor_parse_ldd_reports_bundled_host_missing_and_incompatible() {
+        let sample = "\
+\tlibllama.so.1 => /opt/qwen4/lib/libllama.so.1 (0x00007f0000001000)
+\tlibcudart.so.13 => /usr/local/cuda/lib64/libcudart.so.13 (0x00007f0000002000)
+\tlibcublas.so.13 => not found
+/opt/qwen4/lib/libggml-cuda.so.1: /lib/x86_64-linux-gnu/libstdc++.so.6: version `GLIBCXX_3.4.32' not found (required by /opt/qwen4/lib/libggml-cuda.so.1)
+";
+        let (libs, missing, incompatible) = parse_ldd_output(sample, Some(Path::new("/opt/qwen4/lib")));
+        assert_eq!(missing, vec!["libcublas.so.13"]);
+        assert_eq!(incompatible.len(), 1);
+        assert!(incompatible[0].contains("GLIBCXX_3.4.32"));
+        assert_eq!(libs.len(), 3);
+        assert_eq!(libs[0]["source"], "bundled");
+        assert_eq!(libs[1]["source"], "host");
+        assert_eq!(libs[2]["status"], "missing");
+    }
 }

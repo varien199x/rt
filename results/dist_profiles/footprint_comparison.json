@@ -1,0 +1,38 @@
+{
+  "lite": {
+    "application_qwen4_rt_bytes": 4960384,
+    "application_qwen4_rt_mib": 4.731,
+    "application_worker_bytes": 239992,
+    "application_worker_mib": 0.229,
+    "application_total_bytes": 5200376,
+    "application_total_mib": 4.959,
+    "llama_ggml_libs_bytes": 89686240,
+    "llama_ggml_libs_mib": 85.531,
+    "cuda_runtime_libs_bytes": 0,
+    "cuda_runtime_libs_mib": 0.0,
+    "distribution_unstripped_bytes": 106222632,
+    "distribution_unstripped_mib": 101.3,
+    "distribution_stripped_bytes": 94886616,
+    "distribution_stripped_mib": 90.49,
+    "tar_gz_bytes": 62237796,
+    "tar_gz_mib": 59.35
+  },
+  "standalone": {
+    "application_qwen4_rt_bytes": 4960384,
+    "application_qwen4_rt_mib": 4.731,
+    "application_worker_bytes": 239992,
+    "application_worker_mib": 0.229,
+    "application_total_bytes": 5200376,
+    "application_total_mib": 4.959,
+    "llama_ggml_libs_bytes": 89686240,
+    "llama_ggml_libs_mib": 85.531,
+    "cuda_runtime_libs_bytes": 572734360,
+    "cuda_runtime_libs_mib": 546.202,
+    "distribution_unstripped_bytes": 678956992,
+    "distribution_unstripped_mib": 647.5,
+    "distribution_stripped_bytes": 667620976,
+    "distribution_stripped_mib": 636.69,
+    "tar_gz_bytes": 472664010,
+    "tar_gz_mib": 450.77
+  }
+}
